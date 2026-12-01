@@ -46,4 +46,10 @@ namespace Paradox
 		Camera camera;
 		bool useViewportSize = true;
 	};
+
+	struct ScriptComponent
+	{
+		std::string scriptName;
+		class EntityScript* instance = nullptr;
+	};
 }

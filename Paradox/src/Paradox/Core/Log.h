@@ -58,7 +58,7 @@ namespace Paradox {
 		std::string DomainToString(Log::Domain domain);
 		std::string LevelToString(Log::Level level);
 
-		static Log& Get() { return *s_Instance; }
+		static Log& Get();
 
 	private:
 		template<typename T>

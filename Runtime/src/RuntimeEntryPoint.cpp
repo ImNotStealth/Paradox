@@ -16,10 +16,5 @@ Application* Paradox::CreateApplication(const CommandLineParser& args)
     ss << runtimeProps.windowProperties.title << " (" << PX_BUILD_CONFIG_NAME << ")";
     runtimeProps.windowProperties.title = ss.str();
 #endif
-    /*WindowCreateProperties createProps;
-    createProps.title = "Runtime";
-    createProps.width = 1280;
-    createProps.height = 720;
-    createProps.graphicsAPI = GraphicsAPIType::Vulkan;*/
     return new RuntimeApp(runtimeProps, args);
 }

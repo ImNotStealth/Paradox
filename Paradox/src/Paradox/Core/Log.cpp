@@ -48,6 +48,11 @@ namespace Paradox {
 		return "Unknown";
 	}
 
+	Log& Log::Get()
+	{
+		return *s_Instance;
+	}
+
 	void Log::CreateLoggers()
 	{
 #ifdef PX_INCLUDE_SPDLOG
