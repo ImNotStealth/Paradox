@@ -14,3 +14,6 @@ namespace Paradox
 		virtual void OnDestroy() {}
 	};
 }
+
+#define PX_SCRIPT(Type) \
+		static const bool s_Script##Type = (::Paradox::ScriptManager::Get().Register(#Type, []() -> ::Paradox::EntityScript* { return new Type(); }), true)

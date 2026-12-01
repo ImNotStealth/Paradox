@@ -85,6 +85,10 @@ namespace Paradox
 		GetWindow().SetWindowColors({ 21.f, 21.f, 21.f }, { 40.f, 40.f, 40.f }, { 255.f, 255.f, 255.f });
 		
 		Renderer2D::SetFramebuffer(m_CompositeFramebuffer);
+
+		std::filesystem::path dllPath("D:\\GitHub\\Paradox\\WorkingDirectories\\Paradox-Editor\\Niva\\bin\\Debug-Windows-AMD64\\ScriptModule\\ScriptModule.dll");
+		ScriptManager::Get().Load(dllPath);
+		ScriptManager::Get().OnCreate();
 	}
 
 	void EditorApp::Shutdown()

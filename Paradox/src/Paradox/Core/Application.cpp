@@ -4,6 +4,7 @@
 #include "Paradox/Core/Log.h"
 #include "Paradox/Core/Time.h"
 #include "Paradox/Renderer/Renderer.h"
+#include "Paradox/Scene/Scripts/ScriptManager.h"
 
 namespace Paradox {
 
@@ -27,6 +28,7 @@ namespace Paradox {
 		m_Window->SetEventCallback(PX_BIND_FN(Application::BroadcastEvent));
 
 		Renderer::Init();
+		ScriptManager::Init();
 
 		m_ImGuiRenderer = ImGuiRenderer::Create();
 		if (m_ImGuiRenderer)
@@ -71,6 +73,7 @@ namespace Paradox {
 		if (m_ImGuiRenderer)
 			m_ImGuiRenderer->Shutdown();
 		m_Window->GetGraphicsContext()->WaitIdle();
+		ScriptManager::Shutdown();
 		Renderer::Shutdown();
 	}
 
