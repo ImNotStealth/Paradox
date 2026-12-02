@@ -145,7 +145,7 @@ namespace Paradox
 
             // Copy Runtime assets
             PX_WARN("Copying Runtime assets...");
-            std::filesystem::copy(std::filesystem::current_path() / "RuntimeVitaAssets", tempPath, std::filesystem::copy_options::recursive | std::filesystem::copy_options::overwrite_existing);
+            std::filesystem::copy(std::filesystem::current_path() / "Templates" / "RuntimeVitaAssets", tempPath, std::filesystem::copy_options::recursive | std::filesystem::copy_options::overwrite_existing);
 
             // Copy Project assets
             PX_WARN("Copying Project assets...");

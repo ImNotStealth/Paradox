@@ -247,3 +247,11 @@ if (PX_INCLUDE_TRACY)
     add_subdirectory(vendor/tracy)
     target_link_libraries(Paradox PUBLIC TracyClient)
 endif()
+
+file(GENERATE
+    OUTPUT "$<TARGET_FILE_DIR:Paradox>/ParadoxExport.cmake"
+    CONTENT
+"set(PX_INCLUDE_DIR [==[$<TARGET_PROPERTY:Paradox,INTERFACE_INCLUDE_DIRECTORIES>]==])
+ set(PX_DEFINITIONS [==[$<TARGET_PROPERTY:Paradox,INTERFACE_COMPILE_DEFINITIONS>]==])
+ set(PX_COMPILE_OPTIONS [==[$<TARGET_PROPERTY:Paradox,INTERFACE_COMPILE_OPTIONS>]==])
+")

@@ -15,11 +15,11 @@ namespace Paradox
 		static void Shutdown();
 
 		void Load(const std::filesystem::path& filePath);
-		void Unload(const std::filesystem::path& filePath);
+		void Unload();
 
 		void Register(const std::string& name, FactoryFn factory);
 
-		void OnCreate();
+		[[nodiscard]] EntityScript* Create(const std::string& name);
 
 		static ScriptManager& Get();
 
@@ -28,6 +28,7 @@ namespace Paradox
 
 	private:
 		std::unordered_map<std::string, FactoryFn> m_Factories;
+		void* m_LibraryHandle = nullptr;
 
 		static ScriptManager* s_Instance;
 	};

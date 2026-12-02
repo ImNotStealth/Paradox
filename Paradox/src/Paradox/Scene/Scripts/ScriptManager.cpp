@@ -21,6 +21,8 @@ namespace Paradox
 		if (s_Instance == nullptr)
 			return;
 
+		s_Instance->Unload();
+
 		PX_CORE_INFO("Shutdown ScriptManager");
 		delete s_Instance;
 		s_Instance = nullptr;
@@ -28,13 +30,29 @@ namespace Paradox
 
 	void ScriptManager::Load(const std::filesystem::path& filePath)
 	{
-		LoadLibraryA(filePath.string().c_str());
-		PX_CORE_INFO("Script loaded");
+#ifdef PX_PLATFORM_WINDOWS
+		m_LibraryHandle = LoadLibraryA(filePath.string().c_str());
+		if (!m_LibraryHandle)
+		{
+			PX_CORE_CRITICAL("Failed to load Library: {0}", GetLastError());
+			PX_CORE_ASSERT(false);
+		}
+		PX_CORE_INFO("Loaded Library: {0}", filePath.string());
+#endif
 	}
 
-	void ScriptManager::Unload(const std::filesystem::path& filePath)
+	void ScriptManager::Unload()
 	{
-		//FreeLibrary();
+#ifdef PX_PLATFORM_WINDOWS
+		if (!m_LibraryHandle)
+			return;
+
+		m_Factories.clear();
+
+		PX_CORE_ASSERT(m_LibraryHandle);
+		FreeLibrary((HMODULE)m_LibraryHandle);
+		PX_CORE_INFO("Unloaded Library");
+#endif
 	}
 
 	void ScriptManager::Register(const std::string& name, FactoryFn factory)
@@ -45,13 +63,10 @@ namespace Paradox
 		m_Factories[name] = factory;
 	}
 
-	void ScriptManager::OnCreate()
+	EntityScript* ScriptManager::Create(const std::string& name)
 	{
-		for (auto& [name, fac] : m_Factories)
-		{
-			EntityScript* s = fac();
-			s->OnCreate();
-		}
+		PX_CORE_ASSERT(m_Factories.find(name) != m_Factories.end(), "Failed to create instance for an unknown EntityScript");
+		return m_Factories[name]();
 	}
 
 	ScriptManager& ScriptManager::Get()

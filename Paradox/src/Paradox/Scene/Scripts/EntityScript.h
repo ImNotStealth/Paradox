@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Paradox/Core/Base.h"
+#include "Paradox/Scene/Entity.h"
 
 namespace Paradox
 {
@@ -10,8 +10,11 @@ namespace Paradox
 		virtual ~EntityScript() = default;
 
 		virtual void OnCreate() {}
-		virtual void OnUpdate() {}
+		virtual void OnUpdate(float deltaTime) {}
 		virtual void OnDestroy() {}
+
+	public:
+		Entity m_Self;
 	};
 }
 

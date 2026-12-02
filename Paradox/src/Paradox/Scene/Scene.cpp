@@ -5,6 +5,8 @@
 #include "Paradox/Scene/Components.h"
 #include "Paradox/Renderer/Renderer2D.h"
 #include "Paradox/Assets/AssetManager.h"
+#include "Paradox/Scene/Scripts/ScriptManager.h"
+#include "Paradox/Scene/Scripts/EntityScript.h"
 
 #define RAPIDJSON_HAS_STDSTRING 1
 #include <rapidjson/prettywriter.h>
@@ -23,9 +25,11 @@ namespace Paradox
 
 	void Scene::Update(float deltaTime)
 	{
+		PX_PROFILE_FUNCTION();
+
 		Camera* mainCamera = nullptr;
 		glm::mat4 viewProjection;
-		{
+		{ // Camera Components
 			auto view = m_Registry.view<TransformComponent, CameraComponent>();
 			for (auto entity : view)
 			{
@@ -46,20 +50,41 @@ namespace Paradox
 			PX_CORE_ERROR("Missing Main Camera!");
 			return;
 		}
+
+		{ // Script Components
+			auto view = m_Registry.view<ScriptComponent>();
+			for (auto entity : view)
+			{
+				ScriptComponent& script = view.get<ScriptComponent>(entity);
+				if (script.scriptName.empty())
+					continue;
+
+				if (!script.instance)
+				{
+					script.instance = ScriptManager::Get().Create(script.scriptName);
+					PX_CORE_ASSERT(script.instance);
+					script.instance->m_Self = Entity(entity, this);
+					script.instance->OnCreate();
+				}
+				script.instance->OnUpdate(deltaTime);
+			}
+		}
 		
 		Renderer2D::Begin(viewProjection);
 
-		auto view = m_Registry.view<TransformComponent, SpriteComponent>();
-		for (auto entity : view)
-		{
-			TransformComponent& transform = view.get<TransformComponent>(entity);
-			SpriteComponent& sprite = view.get<SpriteComponent>(entity);
+		{ // Sprite Components
+			auto view = m_Registry.view<TransformComponent, SpriteComponent>();
+			for (auto entity : view)
+			{
+				TransformComponent& transform = view.get<TransformComponent>(entity);
+				SpriteComponent& sprite = view.get<SpriteComponent>(entity);
 
-			Reference<Texture2D> texture = sprite.texture != UUID::EMPTY ? AssetManager::Get()->GetAsset<Texture2D>(sprite.texture) : nullptr;
-			if (texture)
-				Renderer2D::DrawQuad(transform.GetTransform(), texture, sprite.color, sprite.tilingFactor, sprite.uv0, sprite.uv1);
-			else
-				Renderer2D::DrawQuad(transform.GetTransform(), sprite.color);
+				Reference<Texture2D> texture = sprite.texture != UUID::EMPTY ? AssetManager::Get()->GetAsset<Texture2D>(sprite.texture) : nullptr;
+				if (texture)
+					Renderer2D::DrawQuad(transform.GetTransform(), texture, sprite.color, sprite.tilingFactor, sprite.uv0, sprite.uv1);
+				else
+					Renderer2D::DrawQuad(transform.GetTransform(), sprite.color);
+			}
 		}
 
 		Renderer2D::End();
@@ -87,6 +112,12 @@ namespace Paradox
 
 	void Scene::DestroyEntity(Entity entity)
 	{
+		if (entity.HasComponents<ScriptComponent>())
+		{
+			ScriptComponent& script = entity.GetComponent<ScriptComponent>();
+			if (script.instance)
+				script.instance->OnDestroy();
+		}
 		m_Registry.destroy(entity);
 	}
 

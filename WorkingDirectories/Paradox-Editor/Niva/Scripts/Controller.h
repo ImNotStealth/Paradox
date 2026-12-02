@@ -3,10 +3,11 @@
 #include <Paradox/Scene/Scripts/EntityScript.h>
 #include <Paradox/Scene/Scripts/ScriptManager.h>
 
-class Test : public Paradox::EntityScript
+class Controller : public Paradox::EntityScript
 {
 public:
 	void OnCreate();
+	void OnUpdate(float deltaTime);
 };
 
-PX_SCRIPT(Test);
+PX_SCRIPT(Controller);

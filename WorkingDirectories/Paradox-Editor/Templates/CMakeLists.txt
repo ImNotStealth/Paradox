@@ -10,11 +10,14 @@ if(NOT EXISTS "${PX_SCRIPTS_DIR}")
     file(MAKE_DIRECTORY "${PX_SCRIPTS_DIR}")
 endif()
 
-option(PX_BUILD_DLL "Build scripts as a static library" OFF)
+option(PX_BUILD_DLL "Build scripts as a DLL" OFF)
 set(PX_ENGINE_DIR "" CACHE PATH "Engine source root (static mode only)")
-set(PX_INCLUDE_DIR "" CACHE PATH "Root of the engine headers (editor mode)")
 set(PX_LIBRARY "" CACHE FILEPATH "Paradox.lib / libParadox.so the editor runs (editor mode)")
-set(PX_DEFINITIONS "" CACHE STRING "Compile definitions the engine headers expect (editor mode)")
+set(PX_EXPORT_FILE "" CACHE FILEPATH "ParadoxExport.cmake generated next to Paradox.lib (editor mode)")
+if(NOT PX_EXPORT_FILE OR NOT EXISTS "${PX_EXPORT_FILE}")
+    message(FATAL_ERROR "PX_EXPORT_FILE is missing or invalid: '${PX_EXPORT_FILE}'")
+endif()
+include("${PX_EXPORT_FILE}")
 
 project(${PX_PROJECT_NAME} LANGUAGES CXX C)
 
@@ -100,6 +103,7 @@ target_compile_definitions(ScriptModule PRIVATE
 if(MSVC)
     target_compile_options(ScriptModule PRIVATE
         /MP
+        /utf-8
         $<$<CONFIG:Release>:/O2>
         $<$<CONFIG:Dist>:/O2>
     )

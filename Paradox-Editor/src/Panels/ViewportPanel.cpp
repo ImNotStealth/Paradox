@@ -209,7 +209,7 @@ namespace Paradox
 			ImGui::PopFont();
 			ImGui::Separator();
 			ImGui::PushFont(ImGui::GetIO().Fonts->Fonts[1]);
-			ImGui::TextUnformatted("Camera");
+			ImGui::TextUnformatted("Editor Camera");
 			ImGui::PopFont();
 			ImGui::DragFloat3("Position", glm::value_ptr(m_AppRef.GetCamera().GetPosition()), 0.01f);
 			ImGui::DragFloat3("Rotation", glm::value_ptr(m_AppRef.GetCamera().GetRotation()), 0.01f);

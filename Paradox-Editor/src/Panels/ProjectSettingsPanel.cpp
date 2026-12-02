@@ -243,7 +243,6 @@ namespace Paradox
     {
         VitaPackageConfigProperties& props = Project::GetActive()->GetPlatformPackageProperties().vitaProperties;
 
-        ImGui::TableNextRow();
         ImGui::TableSetColumnIndex(0);
         ImGui::AlignTextToFramePadding();
         ImGui::TextUnformatted("TitleID");

@@ -86,9 +86,8 @@ namespace Paradox
 		
 		Renderer2D::SetFramebuffer(m_CompositeFramebuffer);
 
-		std::filesystem::path dllPath("D:\\GitHub\\Paradox\\WorkingDirectories\\Paradox-Editor\\Niva\\bin\\Debug-Windows-AMD64\\ScriptModule\\ScriptModule.dll");
+		std::filesystem::path dllPath("C:\\Users\\Stealth\\Desktop\\Data\\Code\\Misc\\Paradox\\WorkingDirectories\\Paradox-Editor\\Niva\\bin\\Debug-Windows-AMD64\\ScriptModule\\ScriptModule.dll");
 		ScriptManager::Get().Load(dllPath);
-		ScriptManager::Get().OnCreate();
 	}
 
 	void EditorApp::Shutdown()

@@ -15,6 +15,7 @@ namespace Paradox
 	{
 		RegisterInspector<SpriteComponent>("Sprite", PX_BIND_FN(OnSpriteComponent));
 		RegisterInspector<CameraComponent>("Camera", PX_BIND_FN(OnCameraComponent));
+		RegisterInspector<ScriptComponent>("Script", PX_BIND_FN(OnScriptComponent));
 
 		m_MissingTexture = m_AppRef.GetEditorAssetManager()->GetAsset<Texture2D>(UUID(ICON_MISSING));
 	}
@@ -215,5 +216,10 @@ namespace Paradox
 		float farClip = comp.camera.GetFarClip();
 		if (ImGui::DragFloat("Far Clip", &farClip, 0.1f, 0.1f, 0.f, "%.1f"))
 			comp.camera.SetFarClip(farClip);
+	}
+
+	void InspectorPanel::OnScriptComponent(ScriptComponent& comp)
+	{
+		ImGui::InputText("Script Name", &comp.scriptName);
 	}
 }
