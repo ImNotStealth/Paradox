@@ -3,6 +3,7 @@
 #include "Events/EditorEvents.h"
 
 #include <Paradox/Core/Application.h>
+#include <Paradox/Scene/Scripts/ScriptManager.h>
 
 #define RAPIDJSON_HAS_STDSTRING 1
 #include <rapidjson/prettywriter.h>
@@ -21,7 +22,6 @@ namespace Paradox
 		PX_INFO("Creating new Project: {0}", m_Properties.name);
 		Serialize();
 		m_AssetManager = CreateShared<EditorAssetManager>(m_Properties.assetPath);
-		AssetManager::SetInstance(m_AssetManager.get());
 	}
 
 	Project::Project(const std::filesystem::path& filePath)
@@ -31,7 +31,6 @@ namespace Paradox
 			return;
 
 		m_AssetManager = CreateShared<EditorAssetManager>(m_Properties.assetPath);
-		AssetManager::SetInstance(m_AssetManager.get());
 	}
 
 	void Project::Serialize()
@@ -167,6 +166,13 @@ namespace Paradox
 
 		if (s_ActiveProject)
 		{
+			AssetManager::SetInstance(s_ActiveProject->m_AssetManager.get());
+
+			std::string fileName = s_ActiveProject->m_Properties.name + ".dll";
+			std::filesystem::path dllPath = s_ActiveProject->m_Properties.path / "bin" / fileName;
+			if (std::filesystem::exists(dllPath))
+				ScriptManager::Get().Load(dllPath);
+
 			ProjectChangedEvent event;
 			Application::Get().BroadcastEvent(event);
 		}

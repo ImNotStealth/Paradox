@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.23)
 
-set(PX_PROJECT_DIR "${CMAKE_CURRENT_SOURCE_DIR}" CACHE PATH "User project folder (contains Scripts/)")
-set(PX_PROJECT_NAME "MyGame" CACHE STRING "Solution / project name")
+set(PX_PROJECT_DIR "${CMAKE_CURRENT_SOURCE_DIR}" CACHE PATH "Project root folder")
+set(PX_PROJECT_NAME "UnnamedProject" CACHE STRING "Project name")
 
 get_filename_component(PX_PROJECT_DIR "${PX_PROJECT_DIR}" ABSOLUTE)
 set(PX_SCRIPTS_DIR "${PX_PROJECT_DIR}/Scripts")
@@ -12,12 +12,7 @@ endif()
 
 option(PX_BUILD_DLL "Build scripts as a DLL" OFF)
 set(PX_ENGINE_DIR "" CACHE PATH "Engine source root (static mode only)")
-set(PX_LIBRARY "" CACHE FILEPATH "Paradox.lib / libParadox.so the editor runs (editor mode)")
-set(PX_EXPORT_FILE "" CACHE FILEPATH "ParadoxExport.cmake generated next to Paradox.lib (editor mode)")
-if(NOT PX_EXPORT_FILE OR NOT EXISTS "${PX_EXPORT_FILE}")
-    message(FATAL_ERROR "PX_EXPORT_FILE is missing or invalid: '${PX_EXPORT_FILE}'")
-endif()
-include("${PX_EXPORT_FILE}")
+set(PX_EXPORT_FILE "" CACHE FILEPATH "ParadoxTargets.cmake (editor mode)")
 
 project(${PX_PROJECT_NAME} LANGUAGES CXX C)
 
@@ -35,12 +30,11 @@ set(CMAKE_MODULE_LINKER_FLAGS_DIST "${CMAKE_MODULE_LINKER_FLAGS_RELEASE}")
 
 set(CMAKE_SUPPRESS_REGENERATION true)
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
-set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT ScriptModule)
+set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT ${PX_PROJECT_NAME})
 
-set(OUTPUT_DIR "$<CONFIG>-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/${OUTPUT_DIR}/$<TARGET_PROPERTY:NAME>")
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/${OUTPUT_DIR}/$<TARGET_PROPERTY:NAME>")
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/${OUTPUT_DIR}/$<TARGET_PROPERTY:NAME>")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}/bin>")
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}/bin>")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}/bin>")
 
 file(GLOB_RECURSE SCRIPT_SOURCES CONFIGURE_DEPENDS
     "${PX_SCRIPTS_DIR}/*.cpp"
@@ -54,61 +48,52 @@ if(PX_BUILD_DLL)
     if(PX_ENGINE_DIR)
         add_subdirectory("${PX_ENGINE_DIR}" "${CMAKE_BINARY_DIR}/engine")
     endif()
-    add_library(ScriptModule STATIC ${SCRIPT_SOURCES})
+    add_library(${PX_PROJECT_NAME} STATIC ${SCRIPT_SOURCES})
 else()
-    if(NOT PX_LIBRARY OR NOT EXISTS "${PX_LIBRARY}")
-        message(FATAL_ERROR "PX_LIBRARY is missing or invalid: '${PX_LIBRARY}'")
+    if(NOT PX_EXPORT_FILE OR NOT EXISTS "${PX_EXPORT_FILE}")
+        message(FATAL_ERROR "PX_EXPORT_FILE is missing or invalid: '${PX_EXPORT_FILE}'")
     endif()
+    include("${PX_EXPORT_FILE}")
 
-    add_library(Paradox UNKNOWN IMPORTED)
-    set_target_properties(Paradox PROPERTIES
-        IMPORTED_LOCATION                "${PX_LIBRARY}"
-        IMPORTED_LOCATION_DEBUG          "${PX_LIBRARY}"
-        IMPORTED_LOCATION_RELEASE        "${PX_LIBRARY}"
-        IMPORTED_LOCATION_DIST           "${PX_LIBRARY}"
-        INTERFACE_INCLUDE_DIRECTORIES    "${PX_INCLUDE_DIR}"
-        INTERFACE_COMPILE_DEFINITIONS    "${PX_DEFINITIONS}"
-    )
-
-    add_library(ScriptModule MODULE ${SCRIPT_SOURCES})
-    set_target_properties(ScriptModule PROPERTIES
+    add_library(${PX_PROJECT_NAME} MODULE ${SCRIPT_SOURCES})
+    set_target_properties(${PX_PROJECT_NAME} PROPERTIES
         PREFIX ""
         CXX_VISIBILITY_PRESET hidden
         VISIBILITY_INLINES_HIDDEN ON
     )
 endif()
 
-target_include_directories(ScriptModule PRIVATE "${PX_SCRIPTS_DIR}")
-target_link_libraries(ScriptModule PRIVATE Paradox)
+target_include_directories(${PX_PROJECT_NAME} PRIVATE "${PX_SCRIPTS_DIR}")
+target_link_libraries(${PX_PROJECT_NAME} PRIVATE Paradox)
 
-add_custom_command(TARGET ScriptModule PRE_BUILD
+add_custom_command(TARGET ${PX_PROJECT_NAME} PRE_BUILD
     COMMAND "${CMAKE_COMMAND}" "${CMAKE_BINARY_DIR}"
     COMMENT "Refreshing CMake project files from Scripts/"
 )
 
 if(MSVC)
-    add_custom_command(TARGET ScriptModule PRE_BUILD
-        COMMAND ${CMAKE_COMMAND} -E echo "PX_BIN_PATH=$<TARGET_FILE:ScriptModule>"
+    add_custom_command(TARGET ${PX_PROJECT_NAME} PRE_BUILD
+        COMMAND ${CMAKE_COMMAND} -E echo "PX_BIN_PATH=$<TARGET_FILE:${PX_PROJECT_NAME}>"
     )
 elseif(COMMAND px_print_bin_path)
-    px_print_bin_path(ScriptModule)
+    px_print_bin_path(${PX_PROJECT_NAME})
 endif()
 
-target_compile_definitions(ScriptModule PRIVATE
+target_compile_definitions(${PX_PROJECT_NAME} PRIVATE
     $<$<CONFIG:Debug>:PX_DEBUG>
     $<$<CONFIG:Release>:PX_RELEASE>
     $<$<CONFIG:Dist>:PX_DIST>
 )
 
 if(MSVC)
-    target_compile_options(ScriptModule PRIVATE
+    target_compile_options(${PX_PROJECT_NAME} PRIVATE
         /MP
         /utf-8
         $<$<CONFIG:Release>:/O2>
         $<$<CONFIG:Dist>:/O2>
     )
 else()
-    target_compile_options(ScriptModule PRIVATE
+    target_compile_options(${PX_PROJECT_NAME} PRIVATE
         $<$<CONFIG:Release>:-O2>
         $<$<CONFIG:Dist>:-O2>
     )

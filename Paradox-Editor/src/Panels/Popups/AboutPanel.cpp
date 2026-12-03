@@ -17,7 +17,7 @@ namespace Paradox
 	void AboutPanel::OnImGuiRender(bool* opened, float deltaTime)
 	{
 		PX_PROFILE_FUNCTION();
-		ImGui::SetNextWindowSize(ImVec2(300.f, 300.f));
+		ImGui::SetNextWindowSize(ImVec2(300.f, 260.f));
 
 		if (ImGui::BeginPopupModal(m_Name.c_str(), opened, ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoResize))
 		{
@@ -37,13 +37,6 @@ namespace Paradox
 			ImGui::Dummy({ 0.f, 10.f });
 			ImGui::Text("Made with <3 by Stealth");
 			ImGui::TextLinkOpenURL("GitHub", "https://github.com/ImNotStealth/Paradox");
-
-			ImVec2 windowSize = ImGui::GetWindowSize();
-			ImVec2 buttonSize = ImVec2(80.f, 0.f);
-			float spacing = ImGui::GetStyle().ItemSpacing.x;
-			ImGui::SetCursorPos(ImVec2(windowSize.x / 2.f - (buttonSize.x / 2.f), windowSize.y - 36.f));
-			if (ImGui::Button("Close", buttonSize))
-				ImGui::CloseCurrentPopup();
 
 			ImGui::EndPopup();
 		}

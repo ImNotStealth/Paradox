@@ -248,10 +248,20 @@ if (PX_INCLUDE_TRACY)
     target_link_libraries(Paradox PUBLIC TracyClient)
 endif()
 
+set(PX_EXPORT_TARGETS Paradox)
+foreach(t imgui TracyClient glfw)
+    if (TARGET ${t})
+        list(APPEND PX_EXPORT_TARGETS ${t})
+    endif()
+endforeach()
+
+export(TARGETS ${PX_EXPORT_TARGETS} FILE "${CMAKE_BINARY_DIR}/ParadoxTargets.cmake")
+
+set(_px_find "find_package(Threads REQUIRED)\n")
+if (PX_INCLUDE_VULKAN)
+    string(APPEND _px_find "find_package(Vulkan REQUIRED)\n")
+endif()
+
 file(GENERATE
     OUTPUT "$<TARGET_FILE_DIR:Paradox>/ParadoxExport.cmake"
-    CONTENT
-"set(PX_INCLUDE_DIR [==[$<TARGET_PROPERTY:Paradox,INTERFACE_INCLUDE_DIRECTORIES>]==])
- set(PX_DEFINITIONS [==[$<TARGET_PROPERTY:Paradox,INTERFACE_COMPILE_DEFINITIONS>]==])
- set(PX_COMPILE_OPTIONS [==[$<TARGET_PROPERTY:Paradox,INTERFACE_COMPILE_OPTIONS>]==])
-")
+    CONTENT "${_px_find}include([==[${CMAKE_BINARY_DIR}/ParadoxTargets.cmake]==])\n")

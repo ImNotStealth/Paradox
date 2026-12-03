@@ -23,6 +23,29 @@ namespace Paradox
 		m_AssetHandle = uuid;
 	}
 
+	void Scene::OnImGuiRender(float deltaTime)
+	{
+		PX_PROFILE_FUNCTION();
+		{ // Script Components
+			auto view = m_Registry.view<ScriptComponent>();
+			for (auto entity : view)
+			{
+				ScriptComponent& script = view.get<ScriptComponent>(entity);
+				if (script.scriptName.empty())
+					continue;
+
+				if (!script.instance)
+				{
+					script.instance = ScriptManager::Get().Create(script.scriptName);
+					PX_CORE_ASSERT(script.instance);
+					script.instance->m_Self = Entity(entity, this);
+					script.instance->OnCreate();
+				}
+				script.instance->OnImGuiRender(deltaTime);
+			}
+		}
+	}
+
 	void Scene::Update(float deltaTime)
 	{
 		PX_PROFILE_FUNCTION();
@@ -233,6 +256,16 @@ namespace Paradox
 				writer.EndObject();
 			}
 
+			if (entity.HasComponents<ScriptComponent>())
+			{
+				const ScriptComponent& script = entity.GetComponent<ScriptComponent>();
+				writer.Key("Script");
+				writer.StartObject();
+				writer.Key("ClassName");
+				writer.String(script.scriptName);
+				writer.EndObject();
+			}
+
 			writer.EndObject();
 		});
 
@@ -320,6 +353,13 @@ namespace Paradox
 				camera.camera.SetOrthographicSize(cameraVal["OrthographicSize"].GetDouble());
 				camera.camera.SetNearClip(cameraVal["NearClip"].GetDouble());
 				camera.camera.SetFarClip(cameraVal["FarClip"].GetDouble());
+			}
+
+			if (it->value.HasMember("Script"))
+			{
+				const rapidjson::Value& scriptVal = it->value["Script"];
+				ScriptComponent& script = entity.AddComponent<ScriptComponent>();
+				script.scriptName = scriptVal["ClassName"].GetString();
 			}
 		}
 

@@ -10,6 +10,7 @@ namespace Paradox
 		virtual ~EntityScript() = default;
 
 		virtual void OnCreate() {}
+		virtual void OnImGuiRender(float deltaTime) {}
 		virtual void OnUpdate(float deltaTime) {}
 		virtual void OnDestroy() {}
 

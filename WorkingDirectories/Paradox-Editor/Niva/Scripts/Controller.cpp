@@ -2,6 +2,7 @@
 
 #include <Paradox.h>
 #include <glm/gtx/color_space.hpp>
+#include <imgui.h>
 
 using namespace Paradox;
 
@@ -10,10 +11,12 @@ void Controller::OnCreate()
 	PX_WARN("On Create!");
 	SpriteComponent& comp = m_Self.GetOrAddComponent<SpriteComponent>();
 	comp.color = glm::vec4(1.f, 0.f, 1.f, 1.f);
+	ImGui::SetCurrentContext((ImGuiContext*)Application::Get().GetImGuiContext());
 }
 
 void Controller::OnUpdate(float deltaTime)
 {
+	PX_PROFILE_FUNCTION();
 	glm::vec3 direction = glm::vec3(0.f);
 	if (Input::IsKeyPressed(Keyboard::D))
 		direction.x++;

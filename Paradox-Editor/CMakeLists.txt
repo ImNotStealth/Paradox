@@ -52,6 +52,10 @@ target_compile_definitions(Paradox-Editor PRIVATE
     $<$<CONFIG:Dist>:PX_DIST>
 )
 
+target_compile_definitions(Paradox-Editor PRIVATE
+    PX_ENGINE_EXPORT_FILE="$<TARGET_FILE_DIR:Paradox>/ParadoxExport.cmake"
+)
+
 # Debug symbols
 #target_compile_options(Paradox-Editor PRIVATE
 #    $<$<CONFIG:Debug>:/-g>

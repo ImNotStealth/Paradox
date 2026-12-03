@@ -85,9 +85,6 @@ namespace Paradox
 		GetWindow().SetWindowColors({ 21.f, 21.f, 21.f }, { 40.f, 40.f, 40.f }, { 255.f, 255.f, 255.f });
 		
 		Renderer2D::SetFramebuffer(m_CompositeFramebuffer);
-
-		std::filesystem::path dllPath("C:\\Users\\Stealth\\Desktop\\Data\\Code\\Misc\\Paradox\\WorkingDirectories\\Paradox-Editor\\Niva\\bin\\Debug-Windows-AMD64\\ScriptModule\\ScriptModule.dll");
-		ScriptManager::Get().Load(dllPath);
 	}
 
 	void EditorApp::Shutdown()
@@ -230,6 +227,9 @@ namespace Paradox
 
 		m_PanelManager.OnImGuiRender(deltaTime);
 
+		if (m_Scene && m_SceneState == SceneState::Playing)
+			m_Scene->OnImGuiRender(deltaTime);
+
 		ImGui::End(); //Dockspace
 
 		ImGui::ShowDemoWindow();
@@ -249,6 +249,9 @@ namespace Paradox
 
 			if (ImGui::MenuItem("Create new Project..."))
 				m_PanelManager.OpenPopup<CreateProjectPanel>();
+
+			if (ImGui::MenuItem("Generate Script Solution"))
+				GenerateScriptSolution();
 
 			if (ImGui::MenuItem("Package Project..."))
 				m_PanelManager.OpenPopup<PackageProjectPanel>();
@@ -333,5 +336,61 @@ namespace Paradox
 
 		Reference<SceneMetadata> metadata = AssetManager::Get()->GetMetadata<SceneMetadata>(m_Scene->GetAssetHandle());
 		m_Scene->Serialize(metadata->GetMetaPath().replace_extension());
+	}
+
+	void EditorApp::GenerateScriptSolution()
+	{
+#ifdef PX_PLATFORM_WINDOWS
+#define POPEN _popen
+#define PCLOSE _pclose
+#elif defined(PX_PLATFORM_LINUX)
+#define POPEN popen
+#define PCLOSE pclose
+#endif
+
+		std::future<void> future = std::async(std::launch::async, [this]
+		{
+			const ProjectProperties& projectProps = Project::GetActive()->GetProperties();
+			const PlatformPackageConfigProperties& platformPackageProps = Project::GetActive()->GetPlatformPackageProperties();
+			const std::filesystem::path sourcePath = std::filesystem::current_path() / "Templates";
+			std::stringstream cmd;
+			cmd << "cmake -S " << sourcePath.string() << " -B " << projectProps.path.string();
+			
+			cmd << " -DPX_EXPORT_FILE=\"" << PX_ENGINE_EXPORT_FILE << "\"";
+			cmd << " -DPX_PROJECT_NAME=\"" << projectProps.name << "\"";
+			cmd << " -DPX_PROJECT_DIR=\"" << projectProps.path.string() << "\"";
+			PX_WARN("Generating with Command: {0}", cmd.str());
+
+#ifdef PX_PLATFORM_WINDOWS
+			FILE* pipe = POPEN(("(" + cmd.str() + ") 2>&1").c_str(), "r");
+#elif defined(PX_PLATFORM_LINUX)
+			FILE* pipe = POPEN(cmd.str().c_str(), "r");
+#endif
+			if (!pipe)
+				return;
+
+
+			char buffer[512];
+			while (fgets(buffer, sizeof(buffer), pipe))
+			{
+				std::string line(buffer);
+				while (!line.empty() && (line.back() == '\n' || line.back() == '\r'))
+					line.pop_back();
+
+				std::string lineLower = line;
+				std::transform(lineLower.begin(), lineLower.end(), lineLower.begin(),
+					[](unsigned char c) { return (unsigned char)std::tolower(c); });
+
+				if (lineLower.find("error") != std::string::npos)
+					PX_ERROR("{0}", line);
+				else
+					PX_INFO("{0}", line);
+			}
+
+			const int exitCode = PCLOSE(pipe);
+			const std::string exitMsg = "Finished generating with exit code: {0}";
+			if (exitCode != 0)
+				PX_ERROR(exitMsg, exitCode);
+		});
 	}
 }

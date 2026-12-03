@@ -42,6 +42,7 @@ namespace Paradox
 		void EndPlay();
 
 		void SaveCurrentScene();
+		void GenerateScriptSolution();
 
 	private:
 		void Init();
