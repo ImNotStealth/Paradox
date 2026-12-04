@@ -12,7 +12,7 @@ endif()
 
 option(PX_BUILD_DLL "Build scripts as a DLL" OFF)
 set(PX_ENGINE_DIR "" CACHE PATH "Engine source root (static mode only)")
-set(PX_EXPORT_FILE "" CACHE FILEPATH "ParadoxTargets.cmake (editor mode)")
+set(PX_EXPORT_FILE "" CACHE FILEPATH "Path to ParadoxTargets.cmake")
 
 project(${PX_PROJECT_NAME} LANGUAGES CXX C)
 
@@ -53,6 +53,9 @@ else()
     if(NOT PX_EXPORT_FILE OR NOT EXISTS "${PX_EXPORT_FILE}")
         message(FATAL_ERROR "PX_EXPORT_FILE is missing or invalid: '${PX_EXPORT_FILE}'")
     endif()
+
+    find_package(Threads REQUIRED)
+    find_package(Vulkan QUIET)
     include("${PX_EXPORT_FILE}")
 
     add_library(${PX_PROJECT_NAME} MODULE ${SCRIPT_SOURCES})

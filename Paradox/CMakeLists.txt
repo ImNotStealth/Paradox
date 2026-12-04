@@ -256,12 +256,3 @@ foreach(t imgui TracyClient glfw)
 endforeach()
 
 export(TARGETS ${PX_EXPORT_TARGETS} FILE "${CMAKE_BINARY_DIR}/ParadoxTargets.cmake")
-
-set(_px_find "find_package(Threads REQUIRED)\n")
-if (PX_INCLUDE_VULKAN)
-    string(APPEND _px_find "find_package(Vulkan REQUIRED)\n")
-endif()
-
-file(GENERATE
-    OUTPUT "$<TARGET_FILE_DIR:Paradox>/ParadoxExport.cmake"
-    CONTENT "${_px_find}include([==[${CMAKE_BINARY_DIR}/ParadoxTargets.cmake]==])\n")

@@ -17,7 +17,9 @@ namespace Paradox
 	{
 	public:
 		Scene(const std::string& name = "Scene", const UUID& uuid = UUID::EMPTY);
-		
+
+		void EndPlay();
+
 		void OnImGuiRender(float deltaTime);
 		void Update(float deltaTime);
 		void Resize(uint32_t width, uint32_t height);

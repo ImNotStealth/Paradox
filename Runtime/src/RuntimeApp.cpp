@@ -100,7 +100,7 @@ void RuntimeApp::OnImGuiRender(float deltaTime)
     ImGui::Text("Renderer2D");
     ImGui::Text("\tDrawCalls: %d", Renderer2D::GetStatistics().drawCalls);
     ImGui::Text("\tQuadCount: %d", Renderer2D::GetStatistics().quadCount);
-    ImGui::Text("Average: %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
+    ImGui::Text("Average: %.3f ms/frame (%.1f FPS)", deltaTime * 1000.f, 1.f / deltaTime);
     bool isVsync = GetWindow().IsVSync();
     if (ImGui::Checkbox("Toggle VSync", &isVsync))
         GetWindow().SetVSync(isVsync);

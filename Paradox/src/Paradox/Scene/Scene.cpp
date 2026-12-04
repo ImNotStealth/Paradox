@@ -23,26 +23,30 @@ namespace Paradox
 		m_AssetHandle = uuid;
 	}
 
+	void Scene::EndPlay()
+	{
+		// Script Components
+		auto view = m_Registry.view<ScriptComponent>();
+		for (auto entity : view)
+		{
+			ScriptComponent& script = view.get<ScriptComponent>(entity);
+			ScriptManager::Get().Destroy(script.instance);
+		}
+	}
+
 	void Scene::OnImGuiRender(float deltaTime)
 	{
 		PX_PROFILE_FUNCTION();
-		{ // Script Components
-			auto view = m_Registry.view<ScriptComponent>();
-			for (auto entity : view)
-			{
-				ScriptComponent& script = view.get<ScriptComponent>(entity);
-				if (script.scriptName.empty())
-					continue;
 
-				if (!script.instance)
-				{
-					script.instance = ScriptManager::Get().Create(script.scriptName);
-					PX_CORE_ASSERT(script.instance);
-					script.instance->m_Self = Entity(entity, this);
-					script.instance->OnCreate();
-				}
-				script.instance->OnImGuiRender(deltaTime);
-			}
+		// Script Components
+		auto view = m_Registry.view<ScriptComponent>();
+		for (auto entity : view)
+		{
+			ScriptComponent& script = view.get<ScriptComponent>(entity);
+			if (script.scriptName.empty() || !script.instance)
+				continue;
+
+			script.instance->OnImGuiRender(deltaTime);
 		}
 	}
 
@@ -87,6 +91,7 @@ namespace Paradox
 					script.instance = ScriptManager::Get().Create(script.scriptName);
 					PX_CORE_ASSERT(script.instance);
 					script.instance->m_Self = Entity(entity, this);
+					script.instance->m_Scene = this;
 					script.instance->OnCreate();
 				}
 				script.instance->OnUpdate(deltaTime);
@@ -138,8 +143,7 @@ namespace Paradox
 		if (entity.HasComponents<ScriptComponent>())
 		{
 			ScriptComponent& script = entity.GetComponent<ScriptComponent>();
-			if (script.instance)
-				script.instance->OnDestroy();
+			ScriptManager::Get().Destroy(script.instance);
 		}
 		m_Registry.destroy(entity);
 	}

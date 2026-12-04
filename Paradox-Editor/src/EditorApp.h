@@ -18,13 +18,7 @@ namespace Paradox
 	class EditorApp : public Application
 	{
 	public:
-		EditorApp(const WindowCreateProperties& windowProps, CommandLineParser args)
-			: Application(windowProps, args)
-		{
-			Init();
-		}
-
-		~EditorApp() { Shutdown(); }
+		EditorApp(const WindowCreateProperties& windowProps, CommandLineParser args);
 
 		inline Reference<EditorScene> GetScene() { return m_Scene; }
 		inline Entity GetSelectedEntity() { return m_SelectedEntity; }
@@ -42,11 +36,9 @@ namespace Paradox
 		void EndPlay();
 
 		void SaveCurrentScene();
-		void GenerateScriptSolution();
 
 	private:
-		void Init();
-		void Shutdown();
+		void OnShutdown() override;
 
 		void OnEvent(Event& event) override;
 		void OnUpdate(float deltaTime) override;

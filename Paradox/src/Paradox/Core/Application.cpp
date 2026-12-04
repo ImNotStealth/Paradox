@@ -70,6 +70,8 @@ namespace Paradox {
 			PX_PROFILE_FRAME_MARK();
 		}
 
+		OnShutdown();
+
 		if (m_ImGuiRenderer)
 			m_ImGuiRenderer->Shutdown();
 		m_Window->GetGraphicsContext()->WaitIdle();

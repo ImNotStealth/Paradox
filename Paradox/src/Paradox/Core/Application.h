@@ -12,13 +12,16 @@ namespace Paradox {
 	{
 	public:
 		Application(const WindowCreateProperties& windowProps, const CommandLineParser& args);
-		virtual ~Application() {}
+		virtual ~Application() = default;
+
+		Application(const Application& other) = delete;
+		Application(Application&& other) = delete;
 
 		void Run();
 		void Stop();
 
+		virtual void OnShutdown() {}
 		virtual void OnEvent(Event& event) {}
-
 		virtual void OnUpdate(float deltaTime) {}
 		virtual void OnImGuiRender(float deltaTime) {}
 
@@ -28,7 +31,7 @@ namespace Paradox {
 		inline bool IsRunning() { return m_Running; }
 		inline bool IsMinimized() { return m_Minimized; }
 		inline const CommandLineParser& GetCommandLineArgs() { return m_CommandLineArgs; }
-		inline void* GetImGuiContext() { return m_ImGuiRenderer->GetContext(); }
+		inline void* GetImGuiContext() { PX_CORE_ASSERT(m_ImGuiRenderer); return m_ImGuiRenderer->GetContext(); }
 
 		static Application& Get() { return *s_Instance; }
 

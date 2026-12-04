@@ -20,6 +20,7 @@ namespace Paradox
 		void Register(const std::string& name, FactoryFn factory);
 
 		[[nodiscard]] EntityScript* Create(const std::string& name);
+		void Destroy(EntityScript*& script);
 
 		static ScriptManager& Get();
 

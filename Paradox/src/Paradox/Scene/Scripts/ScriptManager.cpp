@@ -38,6 +38,8 @@ namespace Paradox
 			PX_CORE_ASSERT(false);
 		}
 		PX_CORE_INFO("Loaded Library: {0}", filePath.string());
+#else
+		PX_CORE_ASSERT(false, "Not implemented.");
 #endif
 	}
 
@@ -52,6 +54,8 @@ namespace Paradox
 		PX_CORE_ASSERT(m_LibraryHandle);
 		FreeLibrary((HMODULE)m_LibraryHandle);
 		PX_CORE_INFO("Unloaded Library");
+#else
+		PX_CORE_ASSERT(false, "Not implemented.");
 #endif
 	}
 
@@ -67,6 +71,16 @@ namespace Paradox
 	{
 		PX_CORE_ASSERT(m_Factories.find(name) != m_Factories.end(), "Failed to create instance for an unknown EntityScript");
 		return m_Factories[name]();
+	}
+
+	void ScriptManager::Destroy(EntityScript*& script)
+	{
+		if (!script)
+			return;
+
+		script->OnDestroy();
+		delete script;
+		script = nullptr;
 	}
 
 	ScriptManager& ScriptManager::Get()

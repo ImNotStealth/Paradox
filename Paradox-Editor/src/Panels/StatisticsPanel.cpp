@@ -24,7 +24,7 @@ namespace Paradox
 		ImGui::PopFont();
 		ImGui::Text("Viewport Size: %.0f x %.0f", m_AppRef.GetViewportPanel()->GetViewportSize().x, m_AppRef.GetViewportPanel()->GetViewportSize().y);
 		ImGui::Text("Graphics API: %s", GraphicsContext::GraphicsAPIToString(GraphicsContext::GetGraphicsAPI()).c_str());
-		ImGui::Text("Average: %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
+		ImGui::Text("Average: %.3f ms/frame (%.1f FPS)", deltaTime * 1000.f, 1.f / deltaTime);
 
 		if (ImGui::CollapsingHeader("Renderer2D", ImGuiTreeNodeFlags_DefaultOpen))
 		{

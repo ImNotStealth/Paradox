@@ -14,8 +14,11 @@ namespace Paradox
 		virtual void OnUpdate(float deltaTime) {}
 		virtual void OnDestroy() {}
 
-	public:
+	protected:
 		Entity m_Self;
+		Scene* m_Scene = nullptr;
+
+		friend Scene;
 	};
 }
 

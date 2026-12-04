@@ -27,6 +27,9 @@ namespace Paradox
 		void Serialize();
 		bool Deserialize(const std::filesystem::path& filePath);
 
+		void LoadScriptLibrary();
+		void UnloadScriptLibrary();
+
 		ProjectProperties& GetProperties() { return m_Properties; }
 		PlatformPackageConfigProperties& GetPlatformPackageProperties() { return m_PlatformPackageConfig.GetProperties(); }
 		Shared<EditorAssetManager> GetAssetManager() { return m_AssetManager; }

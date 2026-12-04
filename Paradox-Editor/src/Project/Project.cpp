@@ -160,18 +160,58 @@ namespace Paradox
 		return true;
 	}
 
+	void Project::LoadScriptLibrary()
+	{
+#ifdef PX_PLATFORM_LINUX
+		PX_CORE_ASSERT(false, "Not implemented.");
+#endif
+		const std::string fileName = s_ActiveProject->m_Properties.name + ".dll";
+		const std::filesystem::path binDir = s_ActiveProject->m_Properties.path / "bin";
+		const std::filesystem::path hotReloadDir = binDir / "HotReload" / PX_BUILD_CONFIG_NAME;
+
+		std::filesystem::path dllPath;
+		int latestIndex = -1;
+
+		if (std::filesystem::exists(hotReloadDir))
+		{
+			for (const auto& entry : std::filesystem::directory_iterator(hotReloadDir))
+			{
+				if (!entry.is_directory())
+					continue;
+
+				int folderIndex = std::stoi(entry.path().filename().string());
+				std::filesystem::path libraryPath = entry.path() / fileName;
+				if (folderIndex > latestIndex && std::filesystem::exists(libraryPath))
+				{
+					latestIndex = folderIndex;
+					dllPath = libraryPath;
+				}
+			}
+		}
+
+		if (std::filesystem::exists(dllPath))
+			ScriptManager::Get().Load(dllPath);
+	}
+
+	void Project::UnloadScriptLibrary()
+	{
+		ScriptManager::Get().Unload();
+	}
+
 	void Project::SetActive(Shared<Project> project)
 	{
+		// Unload from previous
+		if (s_ActiveProject)
+			s_ActiveProject->UnloadScriptLibrary();
+
 		s_ActiveProject = project;
 
+		// Setup for new
 		if (s_ActiveProject)
 		{
 			AssetManager::SetInstance(s_ActiveProject->m_AssetManager.get());
 
-			std::string fileName = s_ActiveProject->m_Properties.name + ".dll";
-			std::filesystem::path dllPath = s_ActiveProject->m_Properties.path / "bin" / fileName;
-			if (std::filesystem::exists(dllPath))
-				ScriptManager::Get().Load(dllPath);
+			s_ActiveProject->LoadScriptLibrary();
 
 			ProjectChangedEvent event;
 			Application::Get().BroadcastEvent(event);
