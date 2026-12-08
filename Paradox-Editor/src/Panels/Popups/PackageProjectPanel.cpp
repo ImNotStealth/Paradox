@@ -3,20 +3,13 @@
 #include "EditorApp.h"
 #include "Project/Project.h"
 #include "Utils/EditorConfig.h"
+#include "Utils/CommandUtils.h"
 
 #include <Paradox/Core/FileSystem.h>
 #include <Paradox/Core/RuntimeConfig.h>
 #include <misc/cpp/imgui_stdlib.h>
 #include <cctype>
 #include <algorithm>
-
-#ifdef PX_PLATFORM_WINDOWS
-#define POPEN _popen
-#define PCLOSE _pclose
-#elif defined(PX_PLATFORM_LINUX)
-#define POPEN popen
-#define PCLOSE pclose
-#endif
 
 namespace Paradox
 {
@@ -129,6 +122,7 @@ namespace Paradox
 #ifdef PX_PLATFORM_LINUX
 	    cmd << " -DCMAKE_BUILD_TYPE=" << platformPackageProps.buildConfig;
 #endif
+	    cmd << " -DPX_EXPORT_TARGETS_TO_BINARY_DIR=ON";
 	    cmd << " -DPX_INCLUDE_EDITOR=OFF";
         cmd << " -DPX_PROJECT_NAME=\"" << projectProps.name << "\"";
         cmd << " -DPX_PROJECT_AUTHOR=\"" << projectProps.author << "\"";
@@ -170,51 +164,19 @@ namespace Paradox
                 std::filesystem::remove_all(entry.path());
         }
 
-#ifdef PX_PLATFORM_WINDOWS
-        FILE* pipe = POPEN(("(" + cmd.str() + ") 2>&1").c_str(), "r");
-#elif defined(PX_PLATFORM_LINUX)
-        FILE* pipe = POPEN(cmd.str().c_str(), "r");
-#endif
-        if (!pipe)
-            return true;
-
-        const std::string binPathPrefix = "PX_BIN_PATH=";
-
-        char buffer[512];
-        while (fgets(buffer, sizeof(buffer), pipe))
+        if (!CommandUtils::RunBuildCommand(cmd.str(), &m_BinFilePath))
         {
-            std::string line(buffer);
-            while (!line.empty() && (line.back() == '\n' || line.back() == '\r'))
-                line.pop_back();
-
-            const size_t pos = line.find(binPathPrefix);
-            if (pos != std::string::npos)
-                m_BinFilePath = line.substr(pos + binPathPrefix.size());
-
-            std::string lineLower = line;
-            std::transform(lineLower.begin(), lineLower.end(), lineLower.begin(),
-                [](unsigned char c) { return (unsigned char)std::tolower(c); });
-
-            if (lineLower.find("error") != std::string::npos)
-                PX_ERROR("{0}", line);
-            else
-                PX_INFO("{0}", line);
-        }
-
-        const int exitCode = PCLOSE(pipe);
-        const std::string exitMsg = "Finished packaging with exit code: {0}";
-        if (exitCode != 0)
-        {
-            PX_ERROR(exitMsg, exitCode);
+            PX_ERROR("Failed to compile Project");
             return true;
         }
 
-        PX_INFO(exitMsg, exitCode);
         if (m_BinFilePath.empty())
         {
             PX_ERROR("Failed to package Project: Bin file path not found.");
             return true;
         }
+
+        //TODO: Compile scripts
 
         return false;
     }
