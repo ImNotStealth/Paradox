@@ -96,6 +96,13 @@ namespace Paradox
 			if (!std::filesystem::exists(hotReloadPath))
 				std::filesystem::create_directories(hotReloadPath);
 
+			int latestIndex = 0;
+			for (const auto& dirEntry : std::filesystem::directory_iterator(hotReloadPath))
+			{
+				if (dirEntry.is_directory())
+					latestIndex = std::max(latestIndex, std::stoi(dirEntry.path().filename().string()));
+			}
+
 			// Clear old folders
 			for (const auto& dirEntry : std::filesystem::directory_iterator(hotReloadPath))
 			{
@@ -103,8 +110,7 @@ namespace Paradox
 					std::filesystem::remove_all(dirEntry.path());
 			}
 
-			static std::atomic<uint32_t> s_ReloadCounter = 0;
-			const std::filesystem::path currentReloadDir = hotReloadPath / std::to_string(++s_ReloadCounter);
+			const std::filesystem::path currentReloadDir = hotReloadPath / std::to_string(latestIndex + 1);
 			std::filesystem::create_directories(currentReloadDir);
 
 			try

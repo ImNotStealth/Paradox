@@ -255,4 +255,4 @@ foreach(t imgui TracyClient glfw)
     endif()
 endforeach()
 
-export(TARGETS ${PX_EXPORT_TARGETS} FILE "${CMAKE_BINARY_DIR}/ParadoxTargets.cmake")
+export(TARGETS ${PX_EXPORT_TARGETS} FILE "${CMAKE_SOURCE_DIR}/ParadoxTargets.cmake")

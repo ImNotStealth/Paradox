@@ -1,6 +1,10 @@
 #include "pxpch.h"
 #include "ScriptManager.h"
 
+#ifdef PX_PLATFORM_LINUX
+	#include <dlfcn.h>
+#endif
+
 #include "Paradox/Scene/Scripts/EntityScript.h"
 
 namespace Paradox
@@ -34,29 +38,38 @@ namespace Paradox
 		m_LibraryHandle = LoadLibraryA(filePath.string().c_str());
 		if (!m_LibraryHandle)
 		{
-			PX_CORE_CRITICAL("Failed to load Library: {0}", GetLastError());
+			PX_CORE_CRITICAL("Failed to load Library, {0}", GetLastError());
 			PX_CORE_ASSERT(false);
 		}
-		PX_CORE_INFO("Loaded Library: {0}", filePath.string());
+#elif defined(PX_PLATFORM_LINUX)
+		m_LibraryHandle = dlopen(filePath.string().c_str(), RTLD_LAZY);
+		if (!m_LibraryHandle)
+		{
+			PX_CORE_CRITICAL("Failed to load Library, {0}", dlerror());
+			PX_CORE_ASSERT(false);
+		}
 #else
 		PX_CORE_ASSERT(false, "Not implemented.");
 #endif
+		PX_CORE_INFO("Loaded Library: {0}", filePath.string());
 	}
 
 	void ScriptManager::Unload()
 	{
-#ifdef PX_PLATFORM_WINDOWS
 		if (!m_LibraryHandle)
 			return;
 
 		m_Factories.clear();
 
 		PX_CORE_ASSERT(m_LibraryHandle);
+#ifdef PX_PLATFORM_WINDOWS
 		FreeLibrary((HMODULE)m_LibraryHandle);
-		PX_CORE_INFO("Unloaded Library");
+#elif defined(PX_PLATFORM_LINUX)
+		dlclose(m_LibraryHandle);
 #else
 		PX_CORE_ASSERT(false, "Not implemented.");
 #endif
+		PX_CORE_INFO("Unloaded Library");
 	}
 
 	void ScriptManager::Register(const std::string& name, FactoryFn factory)

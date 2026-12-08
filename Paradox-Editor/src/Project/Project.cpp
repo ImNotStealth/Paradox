@@ -162,19 +162,23 @@ namespace Paradox
 
 	void Project::LoadScriptLibrary()
 	{
-#ifdef PX_PLATFORM_LINUX
+		std::string fileName = s_ActiveProject->m_Properties.name;
+#ifdef PX_PLATFORM_WINDOWS
+		fileName += ".dll";
+#elif defined(PX_PLATFORM_LINUX)
+		fileName += ".so";
+#else
 		PX_CORE_ASSERT(false, "Not implemented.");
 #endif
-		const std::string fileName = s_ActiveProject->m_Properties.name + ".dll";
-		const std::filesystem::path binDir = s_ActiveProject->m_Properties.path / "bin";
-		const std::filesystem::path hotReloadDir = binDir / "HotReload" / PX_BUILD_CONFIG_NAME;
+		const std::filesystem::path binPath = s_ActiveProject->m_Properties.path / "bin";
+		const std::filesystem::path hotReloadPath = binPath / "HotReload" / PX_BUILD_CONFIG_NAME;
 
 		std::filesystem::path dllPath;
 		int latestIndex = -1;
 
-		if (std::filesystem::exists(hotReloadDir))
+		if (std::filesystem::exists(hotReloadPath))
 		{
-			for (const auto& entry : std::filesystem::directory_iterator(hotReloadDir))
+			for (const auto& entry : std::filesystem::directory_iterator(hotReloadPath))
 			{
 				if (!entry.is_directory())
 					continue;
