@@ -1,8 +1,8 @@
 {
     "FileVersion": 1,
-    "BuildConfig": "Dist",
-    "FullRebuild": false,
-    "BuildDLL": true,
+    "BuildConfig": "Debug",
+    "FullRebuild": true,
+    "BuildAsLibrary": true,
     "IncludeImGui": false,
     "IncludeTracy": false,
     "IncludeSpdLog": false,

@@ -8,6 +8,8 @@ namespace Paradox
 {
 	struct RuntimeConfigProperties
 	{
+		std::string appName;
+		bool loadScriptsAsLibrary;
 		WindowCreateProperties windowProperties;
 		UUID startScene = UUID::EMPTY;
 	};

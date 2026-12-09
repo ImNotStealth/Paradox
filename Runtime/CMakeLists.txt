@@ -3,11 +3,13 @@ file(GLOB_RECURSE RUNTIME_SOURCES
     "src/*.h"
 )
 
+# Runtime Options
 set(PX_PROJECT_NAME "${PX_PROJECT_NAME}")
 set(PX_PROJECT_AUTHOR "${PX_PROJECT_AUTHOR}")
 set(PX_PROJECT_COPYRIGHT "${PX_PROJECT_COPYRIGHT}")
 set(PX_PROJECT_VERSION "${PX_PROJECT_VERSION}")
 set(PX_PROJECT_ICON "${PX_PROJECT_ICON}")
+set(PX_SCRIPTS_DIR "" CACHE PATH "Project Scripts folder (optional, enables scripts)")
 
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR}/src FILES ${RUNTIME_SOURCES})
 
@@ -54,6 +56,58 @@ if (MSVC)
 endif()
 
 target_link_libraries(Runtime PRIVATE Paradox)
+
+if (PX_SCRIPTS_DIR AND EXISTS "${PX_SCRIPTS_DIR}")
+    file(GLOB_RECURSE SCRIPT_SOURCES CONFIGURE_DEPENDS
+        "${PX_SCRIPTS_DIR}/*.cpp"
+        "${PX_SCRIPTS_DIR}/*.h"
+        "${PX_SCRIPTS_DIR}/*.hpp"
+    )
+    source_group(TREE "${PX_SCRIPTS_DIR}" PREFIX "Scripts" FILES ${SCRIPT_SOURCES})
+
+    if (PX_BUILD_DLL)
+        message(STATUS "Scripts: Building as shared library")
+        add_library(RuntimeScripts MODULE ${SCRIPT_SOURCES})
+        set_target_properties(RuntimeScripts PROPERTIES
+            OUTPUT_NAME "${PX_PROJECT_NAME}"
+            PREFIX ""
+            CXX_VISIBILITY_PRESET hidden
+            VISIBILITY_INLINES_HIDDEN ON
+            LIBRARY_OUTPUT_DIRECTORY "$<TARGET_FILE_DIR:Runtime>"
+            RUNTIME_OUTPUT_DIRECTORY "$<TARGET_FILE_DIR:Runtime>"
+        )
+        target_include_directories(RuntimeScripts PRIVATE "${PX_SCRIPTS_DIR}")
+        target_link_libraries(RuntimeScripts PRIVATE Paradox)
+        target_compile_definitions(RuntimeScripts PRIVATE
+            $<$<CONFIG:Debug>:PX_DEBUG>
+            $<$<CONFIG:Release>:PX_RELEASE>
+            $<$<CONFIG:Dist>:PX_DIST>
+        )
+        add_dependencies(Runtime RuntimeScripts)
+
+        if (MSVC)
+            # Strip icon when building scripts version.rc
+            set(_px_saved_icon_resource "${PX_ICON_RESOURCE}")
+            set(PX_ICON_RESOURCE "")
+            configure_file(
+                ${CMAKE_CURRENT_SOURCE_DIR}/version.rc.in
+                ${CMAKE_CURRENT_BINARY_DIR}/scripts_version.rc
+                @ONLY)
+            set(PX_ICON_RESOURCE "${_px_saved_icon_resource}")
+            target_sources(RuntimeScripts PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/scripts_version.rc)
+            target_compile_options(RuntimeScripts PRIVATE /MP /utf-8)
+        else()
+            target_compile_options(RuntimeScripts PRIVATE
+                $<$<CONFIG:Release>:-O2>
+                $<$<CONFIG:Dist>:-O2>
+            )
+        endif()
+    else()
+        message(STATUS "Scripts: Building as static library")
+        target_sources(Runtime PRIVATE ${SCRIPT_SOURCES})
+        target_include_directories(Runtime PRIVATE "${PX_SCRIPTS_DIR}")
+    endif()
+endif()
 
 if (MSVC)
     add_custom_command(TARGET Runtime PRE_BUILD COMMAND ${CMAKE_COMMAND} -E echo "PX_BIN_PATH=$<TARGET_FILE:Runtime>")

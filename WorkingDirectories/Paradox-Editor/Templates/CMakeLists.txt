@@ -42,12 +42,17 @@ file(GLOB_RECURSE SCRIPT_SOURCES CONFIGURE_DEPENDS
     "${PX_SCRIPTS_DIR}/*.hpp"
 )
 
+if(NOT SCRIPT_SOURCES)
+    set(_px_stub "${PX_SCRIPTS_DIR}/EmptyScript.cpp")
+    if(NOT EXISTS "${_px_stub}")
+        file(WRITE "${_px_stub}" "// This file was generated as no scripts were found. Once you have added scripts, you can remove this file.\n")
+    endif()
+    set(SCRIPT_SOURCES "${_px_stub}")
+endif()
+
 source_group(TREE "${PX_SCRIPTS_DIR}" PREFIX "Scripts" FILES ${SCRIPT_SOURCES})
 
 if(PX_BUILD_DLL)
-    if(PX_ENGINE_DIR)
-        add_subdirectory("${PX_ENGINE_DIR}" "${CMAKE_BINARY_DIR}/engine")
-    endif()
     add_library(${PX_PROJECT_NAME} STATIC ${SCRIPT_SOURCES})
 else()
     if(NOT PX_EXPORT_FILE OR NOT EXISTS "${PX_EXPORT_FILE}")

@@ -60,6 +60,19 @@ RuntimeApp::RuntimeApp(const RuntimeConfigProperties& runtimeProps, const Comman
 
     Renderer2D::SetFramebuffer(m_SceneFramebuffer);
 
+    if (runtimeProps.loadScriptsAsLibrary)
+    {
+        std::string libraryName = runtimeProps.appName;
+#ifdef PX_PLATFORM_WINDOWS
+        libraryName += ".dll";
+#elif defined(PX_PLATFORM_LINUX)
+        libraryName += ".so";
+#else
+        PX_CORE_ASSERT(false, "Not implemented.");
+#endif
+        ScriptManager::Get().Load(libraryName);
+    }
+
     m_Scene = m_AssetManager->GetAsset<Scene>(runtimeProps.startScene);
 }
 

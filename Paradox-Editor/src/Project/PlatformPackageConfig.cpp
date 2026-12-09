@@ -32,8 +32,8 @@ namespace Paradox
 		writer.String(m_Properties.buildConfig);
 		writer.Key("FullRebuild");
 		writer.Bool(m_Properties.fullRebuild);
-		writer.Key("BuildDLL");
-		writer.Bool(m_Properties.buildDll);
+		writer.Key("BuildAsLibrary");
+		writer.Bool(m_Properties.buildAsLibrary);
 		writer.Key("IncludeImGui");
 		writer.Bool(m_Properties.includeImGui);
 		writer.Key("IncludeTracy");
@@ -147,8 +147,8 @@ namespace Paradox
 		if (document.HasMember("FullRebuild") && document["FullRebuild"].IsBool())
 			m_Properties.fullRebuild = document["FullRebuild"].GetBool();
 
-		if (document.HasMember("BuildDLL") && document["BuildDLL"].IsBool())
-			m_Properties.buildDll = document["BuildDLL"].GetBool();
+		if (document.HasMember("BuildAsLibrary") && document["BuildAsLibrary"].IsBool())
+			m_Properties.buildAsLibrary = document["BuildAsLibrary"].GetBool();
 
 		if (document.HasMember("IncludeImGui") && document["IncludeImGui"].IsBool())
 			m_Properties.includeImGui = document["IncludeImGui"].GetBool();

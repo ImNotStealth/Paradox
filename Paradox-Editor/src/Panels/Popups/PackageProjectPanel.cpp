@@ -101,7 +101,7 @@ namespace Paradox
             m_BinFilePath = std::filesystem::path();
 
             m_CaughtError = Compile();
-
+            
             if (!m_CaughtError)
                 m_CaughtError = CopyAssets();
 
@@ -122,12 +122,12 @@ namespace Paradox
 #ifdef PX_PLATFORM_LINUX
 	    cmd << " -DCMAKE_BUILD_TYPE=" << platformPackageProps.buildConfig;
 #endif
-	    cmd << " -DPX_EXPORT_TARGETS_TO_BINARY_DIR=ON";
 	    cmd << " -DPX_INCLUDE_EDITOR=OFF";
         cmd << " -DPX_PROJECT_NAME=\"" << projectProps.name << "\"";
         cmd << " -DPX_PROJECT_AUTHOR=\"" << projectProps.author << "\"";
         cmd << " -DPX_PROJECT_COPYRIGHT=\"" << projectProps.copyright << "\"";
         cmd << " -DPX_PROJECT_VERSION=\"" << projectProps.version << "\"";
+        cmd << " -DPX_SCRIPTS_DIR=\"" << (projectProps.path / "Scripts").string() << "\"";
 
         {
             // App icon: Use project icon or fallback to engine icon
@@ -136,10 +136,10 @@ namespace Paradox
                 iconPath = std::filesystem::absolute("Assets/Paradox.ico");
             else
                 iconPath = std::filesystem::absolute(projectProps.path / platformPackageProps.windowsProperties.iconFilePath);
-            cmd << " -DPX_PROJECT_ICON=\"" << iconPath.generic_string() << "\"";
+            cmd << " -DPX_PROJECT_ICON=\"" << iconPath.string() << "\"";
         }
 
-        cmd << " -DPX_BUILD_DLL=\"" << (platformPackageProps.buildDll ? "ON" : "OFF") << "\"";
+        cmd << " -DPX_BUILD_DLL=\"" << (platformPackageProps.buildAsLibrary ? "ON" : "OFF") << "\"";
         cmd << " -DPX_INCLUDE_IMGUI=\"" << (platformPackageProps.includeImGui ? "ON" : "OFF") << "\"";
         cmd << " -DPX_INCLUDE_TRACY=\"" << (!isDist && platformPackageProps.includeTracy ? "ON" : "OFF") << "\"";
         cmd << " -DPX_INCLUDE_SPDLOG=\"" << (!isDist && platformPackageProps.includeSpdLog ? "ON" : "OFF") << "\"";
@@ -176,8 +176,6 @@ namespace Paradox
             return true;
         }
 
-        //TODO: Compile scripts
-
         return false;
     }
     
@@ -185,7 +183,7 @@ namespace Paradox
     {
         PX_WARN("Copying assets to target folder: {0}", m_TargetBuildPath.string());
 
-        const std::string projectName = Project::GetActive()->GetProperties().name;
+        const ProjectProperties& projectProps = Project::GetActive()->GetProperties();
         const std::string extension = m_BinFilePath.has_extension() ? m_BinFilePath.extension().string() : "";
         const std::filesystem::path targetAssetPath = m_TargetBuildPath / "Assets";
 
@@ -197,11 +195,11 @@ namespace Paradox
                 std::filesystem::remove_all(entry.path());
 
             // Copy bin files
-            PX_WARN("Copying executable...");
+            PX_WARN("Copying binaries...");
             std::filesystem::copy(m_BinFilePath.parent_path(), m_TargetBuildPath, std::filesystem::copy_options::recursive | std::filesystem::copy_options::overwrite_existing);
 
             // Rename executable
-            std::filesystem::rename(m_TargetBuildPath / m_BinFilePath.filename(), m_TargetBuildPath / (projectName + extension));
+            std::filesystem::rename(m_TargetBuildPath / m_BinFilePath.filename(), m_TargetBuildPath / (projectProps.name + extension));
 
             // Copy Runtime assets
             PX_WARN("Copying Runtime assets...");
@@ -222,7 +220,12 @@ namespace Paradox
         PX_WARN("Saving RuntimeConfig...");
 	    const PlatformPackageConfigProperties& platformPackageProps = Project::GetActive()->GetPlatformPackageProperties();
         RuntimeConfigProperties configProps;
-        configProps.windowProperties.title = projectName;
+
+        // Different than a window title, this could be used for making directories for saves and configs.
+        configProps.appName = projectProps.name;
+        configProps.loadScriptsAsLibrary = platformPackageProps.buildAsLibrary;
+
+        configProps.windowProperties.title = projectProps.name;
         configProps.windowProperties.vsync = false;
 #ifdef PX_PLATFORM_WINDOWS
 	    configProps.windowProperties.graphicsAPI = platformPackageProps.windowsProperties.defaultGraphicsAPI;

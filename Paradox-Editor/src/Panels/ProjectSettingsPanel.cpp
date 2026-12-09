@@ -143,10 +143,11 @@ namespace Paradox
         ImGui::TextUnformatted("Full Rebuild");
         ImGuiUtils::HelpMarker("Clears the build cache if enabled when packaging the project, disable for Dist builds to prevent issues.");
         ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted("Build DLL");
-        ImGuiUtils::HelpMarker("Should the Engine DLL be a separate file or included in the executable?");
+        ImGui::TextUnformatted("Build as Library");
+        ImGuiUtils::HelpMarker("Should the Engine and Scripts be separate files or included in the executable?");
         ImGui::AlignTextToFramePadding();
         ImGui::TextUnformatted("Include ImGui");
+        ImGuiUtils::HelpMarker("If your Scripts do not use it, it should be disabled to increase performance.");
         ImGui::AlignTextToFramePadding();
         ImGui::TextUnformatted("Include Tracy");
         ImGuiUtils::HelpMarker("Will have no effect on Dist builds.");
@@ -169,7 +170,7 @@ namespace Paradox
         if (ImGui::Combo("##BuildConfig", &buildConfigIndex, buildConfigs, IM_ARRAYSIZE(buildConfigs)))
             props.buildConfig = buildConfigs[buildConfigIndex];
         ImGui::Checkbox("##FullRebuild", &props.fullRebuild);
-        ImGui::Checkbox("##BuildDLL", &props.buildDll);
+        ImGui::Checkbox("##BuildLibrary", &props.buildAsLibrary);
         ImGui::Checkbox("##IncludeImGui", &props.includeImGui);
         ImGui::Checkbox("##IncludeTracy", &props.includeTracy);
         ImGui::Checkbox("##IncludeSpdLog", &props.includeSpdLog);

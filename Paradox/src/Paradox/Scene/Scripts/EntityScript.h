@@ -22,4 +22,4 @@ namespace Paradox
 	};
 }
 
-#define PX_SCRIPT(Type) static const bool s_Script##Type = (::Paradox::ScriptManager::Get().Register(#Type, []() -> ::Paradox::EntityScript* { return new Type(); }), true)
+#define PX_SCRIPT(Type) static const bool s_Script##Type = (::Paradox::ScriptManager::Register(#Type, []() -> ::Paradox::EntityScript* { return new Type(); }), true)

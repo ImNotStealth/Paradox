@@ -43,7 +43,7 @@ namespace Paradox
 			const PlatformPackageConfigProperties& platformPackageProps = Project::GetActive()->GetPlatformPackageProperties();
 			const std::filesystem::path sourcePath = std::filesystem::current_path() / "Templates";
 			std::stringstream cmd;
-			cmd << "cmake -S " << sourcePath.string() << " -B " << projectProps.path.string();
+			cmd << "cmake -S " << sourcePath.string() << " -B " << projectProps.path.string() << " -G \"" << EditorConfig::GetProperties().cmakeGenerator << "\"";
 
 			cmd << " -DPX_EXPORT_FILE=\"" << EditorConfig::GetProperties().engineSourcePath / "ParadoxTargets.cmake" << "\"";
 			cmd << " -DPX_PROJECT_NAME=\"" << projectProps.name << "\"";

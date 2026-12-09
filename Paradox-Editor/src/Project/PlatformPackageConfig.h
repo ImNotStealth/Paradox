@@ -32,7 +32,7 @@ namespace Paradox
 	{
 		std::string buildConfig = "Dist";
 		bool fullRebuild = false;
-		bool buildDll = true;
+		bool buildAsLibrary = true;
 		bool includeImGui = false, includeTracy = false, includeSpdLog = false;
 		WindowsPackageConfigProperties windowsProperties;
 		LinuxPackageConfigProperties linuxProperties;

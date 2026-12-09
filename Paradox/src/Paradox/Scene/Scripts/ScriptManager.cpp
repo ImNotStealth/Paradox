@@ -18,6 +18,10 @@ namespace Paradox
 
 		PX_CORE_INFO("Init ScriptManager");
 		s_Instance = new ScriptManager();
+
+		for (auto& [name, factory] : PendingFactories())
+			s_Instance->AddFactory(name, factory);
+		PendingFactories().clear();
 	}
 
 	void ScriptManager::Shutdown()
@@ -74,15 +78,24 @@ namespace Paradox
 
 	void ScriptManager::Register(const std::string& name, FactoryFn factory)
 	{
-		PX_CORE_INFO("Registered Script: {0}", name);
-		if (m_Factories.find(name) != m_Factories.end())
-			PX_CORE_WARN("Script {0} already exists, using newest entry.", name);
-		m_Factories[name] = factory;
+		if (!s_Instance)
+		{
+			// Do not log anything here. In this path Log isn't initialized yet.
+			PendingFactories().emplace_back(name, factory);
+			return;
+		}
+		s_Instance->AddFactory(name, factory);
 	}
 
 	EntityScript* ScriptManager::Create(const std::string& name)
 	{
-		PX_CORE_ASSERT(m_Factories.find(name) != m_Factories.end(), "Failed to create instance for an unknown EntityScript");
+#ifdef PX_ENABLE_ASSERTS
+		if (m_Factories.find(name) == m_Factories.end())
+		{
+			PX_CORE_CRITICAL("Failed to create instance for unknown EntityScript: {0}", name);
+			PX_CORE_ASSERT(false);
+		}
+#endif
 		return m_Factories[name]();
 	}
 
@@ -100,5 +113,20 @@ namespace Paradox
 	{
 		PX_CORE_ASSERT(s_Instance);
 		return *s_Instance;
+	}
+
+	void ScriptManager::AddFactory(const std::string& name, FactoryFn factory)
+	{
+		PX_CORE_INFO("Registered Script: {0}", name);
+		if (m_Factories.find(name) != m_Factories.end())
+			PX_CORE_WARN("Script {0} already exists, using newest entry.", name);
+		m_Factories[name] = factory;
+	}
+
+	// When scripts are built statically and registered, ScriptManager hasn't been created yet so we queue them here.
+	std::vector<std::pair<std::string, ScriptManager::FactoryFn>>& ScriptManager::PendingFactories()
+	{
+		static std::vector<std::pair<std::string, FactoryFn>> pending;
+		return pending;
 	}
 }

@@ -15,6 +15,8 @@ namespace Paradox
 			return;
 		}
 
+		WriteString(file, m_Properties.appName);
+		file.write((char*)&m_Properties.loadScriptsAsLibrary, sizeof(bool));
 		WriteString(file, m_Properties.windowProperties.title);
 		file.write((char*)&m_Properties.windowProperties.width, sizeof(uint32_t));
 		file.write((char*)&m_Properties.windowProperties.height, sizeof(uint32_t));
@@ -41,6 +43,8 @@ namespace Paradox
 			return false;
 		}
 
+		m_Properties.appName = ReadString(file);
+		file.read((char*)&m_Properties.loadScriptsAsLibrary, sizeof(bool));
 		m_Properties.windowProperties.title = ReadString(file);
 		file.read((char*)&m_Properties.windowProperties.width, sizeof(uint32_t));
 		file.read((char*)&m_Properties.windowProperties.height, sizeof(uint32_t));
