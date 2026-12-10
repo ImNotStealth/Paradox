@@ -89,8 +89,8 @@ namespace Paradox
 	{
 		if (!std::filesystem::exists(filePath))
 		{
-			PX_ERROR("PlatformPackageConfig file does not exist: {0}", filePath.string());
-			return false;
+			PX_WARN("PlatformPackageConfig file does not exist: {0}", filePath.string());
+			return true;
 		}
 
 		std::ifstream file(filePath.string());
