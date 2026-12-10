@@ -3,6 +3,8 @@ file(GLOB_RECURSE RUNTIME_VITA_SOURCES
     "src/*.h"
 )
 
+set(PX_SCRIPTS_DIR "" CACHE PATH "Project Scripts folder (optional, enables scripts)")
+
 if (NOT PX_INCLUDE_VITASDK)
     message(FATAL_ERROR "Paradox: PX_INCLUDE_VITASDK must be enabled to build for PS Vita.")
 endif()
@@ -12,6 +14,19 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR}/src FILES ${RUNTIME_VITA_SOURCES})
 add_executable(Runtime-Vita ${RUNTIME_VITA_SOURCES})
 
 target_link_libraries(Runtime-Vita PRIVATE Paradox)
+
+if (PX_SCRIPTS_DIR AND EXISTS "${PX_SCRIPTS_DIR}")
+    file(GLOB_RECURSE SCRIPT_SOURCES CONFIGURE_DEPENDS
+        "${PX_SCRIPTS_DIR}/*.cpp"
+        "${PX_SCRIPTS_DIR}/*.h"
+        "${PX_SCRIPTS_DIR}/*.hpp"
+    )
+    source_group(TREE "${PX_SCRIPTS_DIR}" PREFIX "Scripts" FILES ${SCRIPT_SOURCES})
+
+    message(STATUS "Scripts: Building as static library")
+    target_sources(Runtime-Vita PRIVATE ${SCRIPT_SOURCES})
+    target_include_directories(Runtime-Vita PRIVATE "${PX_SCRIPTS_DIR}")
+endif()
 
 px_print_bin_path(Runtime-Vita)
 
