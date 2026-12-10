@@ -70,7 +70,7 @@ RuntimeApp::RuntimeApp(const RuntimeConfigProperties& runtimeProps, const Comman
 #else
         PX_CORE_ASSERT(false, "Not implemented.");
 #endif
-        ScriptManager::Get().Load(libraryName);
+        ScriptManager::Get().Load(std::filesystem::absolute(libraryName));
     }
 
     m_Scene = m_AssetManager->GetAsset<Scene>(runtimeProps.startScene);

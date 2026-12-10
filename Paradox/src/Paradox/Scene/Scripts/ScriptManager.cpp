@@ -49,7 +49,7 @@ namespace Paradox
 		m_LibraryHandle = dlopen(filePath.string().c_str(), RTLD_LAZY);
 		if (!m_LibraryHandle)
 		{
-			PX_CORE_CRITICAL("Failed to load Library, {0}", dlerror());
+			PX_CORE_CRITICAL("Failed to load Library: {0}", dlerror());
 			PX_CORE_ASSERT(false);
 		}
 #else
