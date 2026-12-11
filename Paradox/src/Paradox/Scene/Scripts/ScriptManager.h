@@ -21,6 +21,8 @@ namespace Paradox
 		[[nodiscard]] EntityScript* Create(const std::string& name);
 		void Destroy(EntityScript*& script);
 
+		[[nodiscard]] std::vector<std::string> GetAvailableScriptNames();
+
 		static ScriptManager& Get();
 
 	private:

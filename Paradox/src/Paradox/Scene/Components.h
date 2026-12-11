@@ -47,9 +47,36 @@ namespace Paradox
 		bool useViewportSize = true;
 	};
 
-	struct ScriptComponent
+	struct ScriptComponentEntry
 	{
 		std::string scriptName;
 		class EntityScript* instance = nullptr;
+	};
+
+	struct ScriptComponent
+	{
+		std::map<std::string, ScriptComponentEntry> scripts;
+
+		bool AddScript(const std::string& scriptName)
+		{
+			if (scripts.find(scriptName) != scripts.end())
+			{
+				PX_CORE_ERROR("Failed to add {0} as it already exists on this Entity.", scriptName);
+				return false;
+			}
+			scripts[scriptName] = { scriptName };
+			return true;
+		}
+
+		void RemoveScript(const std::string& scriptName)
+		{
+			scripts.erase(scriptName);
+		}
+
+		std::map<std::string, ScriptComponentEntry>::iterator begin() { return scripts.begin(); }
+		std::map<std::string, ScriptComponentEntry>::iterator end() { return scripts.end(); }
+
+		std::map<std::string, ScriptComponentEntry>::const_iterator begin() const { return scripts.begin(); }
+		std::map<std::string, ScriptComponentEntry>::const_iterator end() const { return scripts.end(); }
 	};
 }

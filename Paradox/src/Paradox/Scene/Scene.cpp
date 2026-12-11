@@ -29,8 +29,9 @@ namespace Paradox
 		auto view = m_Registry.view<ScriptComponent>();
 		for (auto entity : view)
 		{
-			ScriptComponent& script = view.get<ScriptComponent>(entity);
-			ScriptManager::Get().Destroy(script.instance);
+			ScriptComponent& scriptComp = view.get<ScriptComponent>(entity);
+			for (auto& [name, script] : scriptComp)
+				ScriptManager::Get().Destroy(script.instance);
 		}
 	}
 
@@ -42,11 +43,14 @@ namespace Paradox
 		auto view = m_Registry.view<ScriptComponent>();
 		for (auto entity : view)
 		{
-			ScriptComponent& script = view.get<ScriptComponent>(entity);
-			if (script.scriptName.empty() || !script.instance)
-				continue;
+			ScriptComponent& scriptComp = view.get<ScriptComponent>(entity);
+			for (auto& [name, script] : scriptComp)
+			{
+				if (script.scriptName.empty() || !script.instance)
+					continue;
 
-			script.instance->OnImGuiRender(deltaTime);
+				script.instance->OnImGuiRender(deltaTime);
+			}
 		}
 	}
 
@@ -82,19 +86,26 @@ namespace Paradox
 			auto view = m_Registry.view<ScriptComponent>();
 			for (auto entity : view)
 			{
-				ScriptComponent& script = view.get<ScriptComponent>(entity);
-				if (script.scriptName.empty())
-					continue;
-
-				if (!script.instance)
+				ScriptComponent& scriptComp = view.get<ScriptComponent>(entity);
+				for (auto& [name, script] : scriptComp)
 				{
-					script.instance = ScriptManager::Get().Create(script.scriptName);
-					PX_CORE_ASSERT(script.instance);
-					script.instance->m_Self = Entity(entity, this);
-					script.instance->m_Scene = this;
-					script.instance->OnCreate();
+					if (script.scriptName.empty())
+						continue;
+
+					if (!script.instance)
+					{
+						script.instance = ScriptManager::Get().Create(script.scriptName);
+						if (!script.instance)
+						{
+							PX_CORE_ERROR("Failed to create Script instance for: {0}", script.scriptName);
+							continue;
+						}
+						script.instance->m_Self = Entity(entity, this);
+						script.instance->m_Scene = this;
+						script.instance->OnCreate();
+					}
+					script.instance->OnUpdate(deltaTime);
 				}
-				script.instance->OnUpdate(deltaTime);
 			}
 		}
 		
@@ -142,8 +153,9 @@ namespace Paradox
 	{
 		if (entity.HasComponents<ScriptComponent>())
 		{
-			ScriptComponent& script = entity.GetComponent<ScriptComponent>();
-			ScriptManager::Get().Destroy(script.instance);
+			ScriptComponent& scriptComp = entity.GetComponent<ScriptComponent>();
+			for (auto& [name, script] : scriptComp)
+				ScriptManager::Get().Destroy(script.instance);
 		}
 		m_Registry.destroy(entity);
 	}
@@ -262,11 +274,15 @@ namespace Paradox
 
 			if (entity.HasComponents<ScriptComponent>())
 			{
-				const ScriptComponent& script = entity.GetComponent<ScriptComponent>();
+				const ScriptComponent& scriptComp = entity.GetComponent<ScriptComponent>();
 				writer.Key("Script");
 				writer.StartObject();
-				writer.Key("ClassName");
-				writer.String(script.scriptName);
+				for (const auto& [name, script] : scriptComp)
+				{
+					writer.Key(name);
+					writer.StartObject();
+					writer.EndObject();
+				}
 				writer.EndObject();
 			}
 
@@ -362,8 +378,10 @@ namespace Paradox
 			if (it->value.HasMember("Script"))
 			{
 				const rapidjson::Value& scriptVal = it->value["Script"];
+
 				ScriptComponent& script = entity.AddComponent<ScriptComponent>();
-				script.scriptName = scriptVal["ClassName"].GetString();
+				for (auto it = scriptVal.MemberBegin(); it != scriptVal.MemberEnd(); it++)
+					script.AddScript(it->name.GetString());
 			}
 		}
 

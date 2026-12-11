@@ -220,6 +220,71 @@ namespace Paradox
 
 	void InspectorPanel::OnScriptComponent(ScriptComponent& comp)
 	{
-		ImGui::InputText("Script Name", &comp.scriptName);
+		const std::vector<std::string> availableScriptNames = ScriptManager::Get().GetAvailableScriptNames();
+
+		if (ImGui::Button("Add Script", ImVec2(ImGui::GetContentRegionAvail().x, 0.f)))
+			ImGui::OpenPopup("AddScriptPopup");
+
+		std::string addedScript;
+		if (ImGui::BeginPopup("AddScriptPopup"))
+		{
+			for (const std::string& name : availableScriptNames)
+			{
+				if (ImGui::MenuItem(name.c_str()))
+					addedScript = name;
+			}
+			ImGui::EndPopup();
+		}
+
+		std::string removedScript;
+		for (const auto& [name, script] : comp)
+		{
+			const ImGuiTreeNodeFlags treeNodeFlags = ImGuiTreeNodeFlags_DefaultOpen |
+				ImGuiTreeNodeFlags_Framed |
+				ImGuiTreeNodeFlags_FramePadding;
+
+			float buttonWidth = ImGui::CalcTextSize("...").x + ImGui::GetStyle().FramePadding.x * 2.0f;
+			float totalWidth = ImGui::GetContentRegionAvail().x;
+
+			ImGui::Columns(2, nullptr, false);
+			ImGui::SetColumnWidth(0, totalWidth - buttonWidth);
+
+			ImGui::PushStyleVarX(ImGuiStyleVar_ItemSpacing, 4.f);
+			bool open = ImGui::TreeNodeEx(name.c_str(), treeNodeFlags, "%s", name.c_str());
+
+			ImGui::NextColumn();
+			if (ImGui::Button("..."))
+				ImGui::OpenPopup("ScriptSettingsPopup");
+			ImGui::PopStyleVar();
+
+			if (ImGui::BeginPopup("ScriptSettingsPopup"))
+			{
+				if (ImGui::MenuItem("Delete Script"))
+					removedScript = name;
+
+				ImGui::EndPopup();
+			}
+
+			ImGui::Columns(1);
+			if (open)
+			{
+				if (std::find(availableScriptNames.begin(), availableScriptNames.end(), name) == availableScriptNames.end())
+				{
+					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.97f, 0.95f, 0.65f, 1.f));
+					ImGui::TextUnformatted("Warning: This script could not be found.");
+					ImGui::PopStyleColor();
+				}
+
+				// Fields here
+				ImGui::TreePop();
+			}
+
+			ImGui::Dummy({ 0.f, 5.f });
+		}
+
+		if (!addedScript.empty())
+			comp.AddScript(addedScript);
+		if (!removedScript.empty())
+			comp.RemoveScript(removedScript);
 	}
 }

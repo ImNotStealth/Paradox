@@ -109,6 +109,17 @@ namespace Paradox
 		script = nullptr;
 	}
 
+	std::vector<std::string> ScriptManager::GetAvailableScriptNames()
+	{
+		std::vector<std::string> result;
+		result.reserve(m_Factories.size());
+
+		for (const auto& [name, factory] : m_Factories)
+			result.push_back(name);
+
+		return result;
+	}
+
 	ScriptManager& ScriptManager::Get()
 	{
 		PX_CORE_ASSERT(s_Instance);
