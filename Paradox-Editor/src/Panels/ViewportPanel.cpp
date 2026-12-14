@@ -90,6 +90,13 @@ namespace Paradox
 			}
 			Input::SetMouseCursorMode(m_CameraActive ? Input::CursorMode::Locked : Input::CursorMode::Default);
 		}
+		else
+		{
+			ImGui::PushFont(ImGui::GetIO().Fonts->Fonts[1]);
+			ImGui::GetWindowDrawList()->AddText(ImVec2(m_ViewportBounds[0].x + 8.0f, m_ViewportBounds[0].y + 8.0f),
+				IM_COL32(247, 242, 165, 255), "Changes in the Scene will not be saved in Play Mode");
+			ImGui::PopFont();
+		}
 
 		Entity selectedEntity = m_AppRef.GetSelectedEntity();
 		if (selectedEntity.IsValid() && isPlayStopped)
@@ -132,7 +139,6 @@ namespace Paradox
 
 	void ViewportPanel::DrawPlay()
 	{
-		ImGuiIO& io = ImGui::GetIO();
 		ImGuiWindowFlags windowFlags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoMove;
 		ImVec2 padding = ImGui::GetStyle().WindowPadding;
 		const ImVec2 buttonSize = { 16.f, 16.f };
@@ -166,7 +172,6 @@ namespace Paradox
 	void ViewportPanel::DrawSettings()
 	{
 		EditorConfigProperties& props = EditorConfig::GetProperties();
-		ImGuiIO& io = ImGui::GetIO();
 		ImGuiWindowFlags windowFlags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoMove;
 		ImVec2 padding = ImGui::GetStyle().WindowPadding;
 		const ImVec2 buttonSize = { 16.f, 16.f };

@@ -21,7 +21,7 @@ namespace Paradox
 
 		m_WindowHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
 
-		m_Scene = m_AppRef.GetScene();
+		m_Scene = m_AppRef.GetActiveScene();
 		if (!m_Scene)
 		{
 			ImGui::Text("No Scene");
@@ -62,6 +62,8 @@ namespace Paradox
 		bool entityDestroyed = false;
 		if (ImGui::BeginPopupContextItem())
 		{
+			if (ImGui::MenuItem("Duplicate"))
+				m_Scene->DuplicateEntity(entity);
 			if (ImGui::MenuItem("Delete", "Delete"))
 				entityDestroyed = true;
 

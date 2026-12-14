@@ -94,10 +94,10 @@ namespace Paradox
 	{
 		PX_INFO("Shutting down Editor.");
 
-		if (m_Scene)
+		if (m_EditorScene)
 		{
-			Reference<SceneMetadata> metadata = AssetManager::Get()->GetMetadata<SceneMetadata>(m_Scene->GetAssetHandle());
-			m_Scene->Serialize(metadata->GetMetaPath().replace_extension());
+			Reference<SceneMetadata> metadata = AssetManager::Get()->GetMetadata<SceneMetadata>(m_EditorScene->GetAssetHandle());
+			m_EditorScene->Serialize(metadata->GetMetaPath().replace_extension());
 		}
 
 		if (Project::GetActive())
@@ -145,8 +145,8 @@ namespace Paradox
 			m_SceneFramebuffer->Resize(viewportSize.x, viewportSize.y);
 			m_CompositeFramebuffer->Resize(viewportSize.x, viewportSize.y);
 			m_Camera.SetViewportSize(viewportSize.x, viewportSize.y);
-			if (m_Scene)
-				m_Scene->Resize(viewportSize.x, viewportSize.y);
+			if (m_ActiveScene)
+				m_ActiveScene->Resize(viewportSize.x, viewportSize.y);
 			m_NeedResize = false;
 		}
 
@@ -163,12 +163,16 @@ namespace Paradox
 		Renderer::EndRenderPass();
 
 		Renderer2D::BeginFrame();
-		if (m_Scene)
+		switch (m_SceneState)
 		{
-			if (m_SceneState == SceneState::Stopped)
-				m_Scene->UpdateEditor(m_Camera);
-			else
-				m_Scene->Update(deltaTime);
+		case SceneState::Stopped:
+			if (m_EditorScene)
+				m_EditorScene->UpdateEditor(m_Camera);
+			break;
+		case SceneState::Playing:
+			if (m_ActiveScene)
+				m_ActiveScene->Update(deltaTime);
+			break;
 		}
 		Renderer2D::EndFrame();
 
@@ -230,8 +234,8 @@ namespace Paradox
 
 		m_PanelManager.OnImGuiRender(deltaTime);
 
-		if (m_Scene && m_SceneState == SceneState::Playing)
-			m_Scene->OnImGuiRender(deltaTime);
+		if (m_ActiveScene && m_SceneState == SceneState::Playing)
+			m_ActiveScene->OnImGuiRender(deltaTime);
 
 		ImGui::End(); //Dockspace
 
@@ -319,31 +323,41 @@ namespace Paradox
 
 	void EditorApp::BeginPlay()
 	{
-		if (!m_Scene)
+		if (!m_EditorScene)
 			return;
 
-		if (m_Scene->GetEntitiesWith<CameraComponent, TransformComponent>().Empty())
+		if (m_EditorScene->GetEntitiesWith<CameraComponent, TransformComponent>().Empty())
 		{
 			PX_ERROR("Failed to play Scene, there is no camera.");
 			return;
 		}
 
+		m_ActiveScene = CreateRef<EditorScene>();
+		m_EditorScene->Copy(m_ActiveScene);
+
+		const glm::vec2& size = m_ViewportPanel->GetViewportSize();
+		m_ActiveScene->Resize(size.x, size.y);
+
+		m_SelectedEntity = Entity();
 		m_SceneState = SceneState::Playing;
 	}
 
 	void EditorApp::EndPlay()
 	{
 		m_SceneState = SceneState::Stopped;
-		if (m_Scene)
-			m_Scene->EndPlay();
+		if (m_ActiveScene)
+			m_ActiveScene->EndPlay();
+
+		m_ActiveScene = m_EditorScene;
+		m_SelectedEntity = Entity();
 	}
 
 	void EditorApp::SaveCurrentScene()
 	{
-		if (!m_Scene || !AssetManager::IsValid())
+		if (!m_EditorScene || !AssetManager::IsValid())
 			return;
 
-		Reference<SceneMetadata> metadata = AssetManager::Get()->GetMetadata<SceneMetadata>(m_Scene->GetAssetHandle());
-		m_Scene->Serialize(metadata->GetMetaPath().replace_extension());
+		Reference<SceneMetadata> metadata = AssetManager::Get()->GetMetadata<SceneMetadata>(m_EditorScene->GetAssetHandle());
+		m_EditorScene->Serialize(metadata->GetMetaPath().replace_extension());
 	}
 }

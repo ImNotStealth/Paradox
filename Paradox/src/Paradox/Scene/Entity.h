@@ -2,6 +2,7 @@
 
 #include "Paradox/Core/Base.h"
 #include "Paradox/Scene/Scene.h"
+#include "Paradox/Scene/Components.h"
 
 #include <entt/entt.hpp>
 
@@ -57,6 +58,9 @@ namespace Paradox
 			return m_Scene->m_Registry.all_of<T...>(m_Handle);
 		}
 
+		UUID GetUUID() { return GetComponent<IDComponent>().id; }
+		const std::string& GetName() { return GetComponent<NameComponent>().name; }
+
 		operator bool() const { return m_Handle != entt::null; }
 		operator entt::entity() const { return m_Handle; }
 		operator uint32_t() const { return (uint32_t)m_Handle; }
@@ -99,6 +103,8 @@ namespace Paradox
 		Iterator begin() { return Iterator(m_View.begin(), m_Scene); }
 		Iterator end() { return Iterator(m_View.end(), m_Scene); }
 		bool Empty() const { return m_View.begin() == m_View.end(); }
+		size_t Size() const { return m_View.size(); }
+
 	private:
 		entt::view<entt::get_t<T...>> m_View;
 		Scene* m_Scene;

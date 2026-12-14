@@ -20,7 +20,7 @@ namespace Paradox
 	public:
 		EditorApp(const WindowCreateProperties& windowProps, CommandLineParser args);
 
-		inline Reference<EditorScene> GetScene() { return m_Scene; }
+		inline Reference<EditorScene> GetActiveScene() { return m_ActiveScene; }
 		inline Entity GetSelectedEntity() { return m_SelectedEntity; }
 		inline SceneState GetSceneState() { return m_SceneState; }
 		inline EditorCamera& GetCamera() { return m_Camera; }
@@ -29,7 +29,7 @@ namespace Paradox
 		inline Shared<EditorAssetManager> GetEditorAssetManager() { return m_EditorAssetManager; }
 		inline PanelManager& GetPanelManager() { return m_PanelManager; }
 
-		inline void SetScene(Reference<EditorScene> scene) { m_SelectedEntity = Entity(); m_Scene = scene; }
+		inline void SetScene(Reference<EditorScene> scene) { m_SelectedEntity = Entity(); m_EditorScene = scene; m_ActiveScene = scene; }
 		inline void SetSelectedEntity(Entity entity) { m_SelectedEntity = entity; }
 
 		void BeginPlay();
@@ -66,7 +66,7 @@ namespace Paradox
 		bool m_NeedResize = true;
 
 		PanelManager m_PanelManager;
-		Reference<EditorScene> m_Scene = nullptr;
+		Reference<EditorScene> m_EditorScene = nullptr, m_ActiveScene = nullptr;
 		SceneState m_SceneState = SceneState::Stopped;
 		Entity m_SelectedEntity;
 

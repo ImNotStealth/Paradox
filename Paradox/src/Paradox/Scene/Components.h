@@ -15,6 +15,11 @@ namespace Paradox
 		UUID id;
 	};
 
+	struct NameComponent
+	{
+		std::string name;
+	};
+
 	struct TransformComponent
 	{
 		glm::vec3 position = { 0.0f, 0.0f, 0.0f };
@@ -26,11 +31,6 @@ namespace Paradox
 			glm::mat4 rotationMat = glm::toMat4(glm::quat(rotation));
 			return glm::translate(glm::mat4(1.0f), position) * rotationMat * glm::scale(glm::mat4(1.0f), scale);
 		}
-	};
-
-	struct NameComponent
-	{
-		std::string name;
 	};
 
 	struct SpriteComponent

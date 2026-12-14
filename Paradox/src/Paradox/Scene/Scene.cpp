@@ -160,6 +160,54 @@ namespace Paradox
 		m_Registry.destroy(entity);
 	}
 
+	Entity Scene::DuplicateEntity(Entity entity)
+	{
+		Entity copy = CreateEntity(entity.GetName());
+
+		// Name and ID Components are already created.
+		CopyComponentIfExists<TransformComponent>(entity, copy);
+		CopyComponentIfExists<SpriteComponent>(entity, copy);
+		CopyComponentIfExists<CameraComponent>(entity, copy);
+		CopyComponentIfExists<ScriptComponent>(entity, copy);
+		return copy;
+	}
+
+	template<typename T>
+	void Scene::CopyComponentIfExists(Entity src, Entity dst)
+	{
+		T* comp = src.TryGetComponent<T>();
+		if (!comp)
+			return;
+		
+		T& newComp = dst.GetOrAddComponent<T>();
+		newComp = *comp;
+		
+		if constexpr (std::is_same_v<T, ScriptComponent>)
+		{
+			for (auto& [name, entry] : newComp)
+				entry.instance = nullptr;
+		}
+	}
+
+	void Scene::Copy(Reference<Scene> dst)
+	{
+		dst->m_Name = m_Name;
+
+		for (auto handle : m_Registry.view<IDComponent>())
+		{
+			Entity src = { handle, this };
+			Entity copy = { dst->m_Registry.create(handle), dst.Get() };
+
+			// Created Entities manually here, also copy ID and Name
+			CopyComponentIfExists<IDComponent>(src, copy);
+			CopyComponentIfExists<NameComponent>(src, copy);
+			CopyComponentIfExists<TransformComponent>(src, copy);
+			CopyComponentIfExists<SpriteComponent>(src, copy);
+			CopyComponentIfExists<CameraComponent>(src, copy);
+			CopyComponentIfExists<ScriptComponent>(src, copy);
+		}
+	}
+
 	void Scene::Serialize(const std::filesystem::path& filePath)
 	{
 		if (!std::filesystem::exists(filePath))

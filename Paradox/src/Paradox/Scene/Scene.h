@@ -26,12 +26,15 @@ namespace Paradox
 
 		Entity CreateEntity(const std::string& name = "Entity", const UUID& uuid = UUID());
 		void DestroyEntity(Entity entity);
+		Entity DuplicateEntity(Entity entity);
+
+		template<typename T>
+		void CopyComponentIfExists(Entity src, Entity dst);
 
 		template<typename... T>
-		auto GetEntitiesWith()
-		{
-			return EntityView<T...>(m_Registry, this);
-		}
+		auto GetEntitiesWith() { return EntityView<T...>(m_Registry, this); }
+
+		void Copy(Reference<Scene> dst);
 
 		const std::string& GetName() { return m_Name; }
 
