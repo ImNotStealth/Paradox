@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Paradox/Scene/Entity.h"
+#include "Paradox/Scene/Scripts/ScriptFields.h"
+#include "Paradox/Scene/Scripts/ScriptManager.h"
 
 namespace Paradox
 {
@@ -20,6 +22,16 @@ namespace Paradox
 
 		friend Scene;
 	};
+
+	template<typename T>
+	EntityScript* CreateScript() { return new T(); }
 }
 
-#define PX_SCRIPT(Type) static const bool s_Script##Type = (::Paradox::ScriptManager::Register(#Type, []() -> ::Paradox::EntityScript* { return new Type(); }), true)
+#define PX_BODY(Type) \
+	using Self = Type; \
+	static inline const bool s_Internal_Script##Type = (::Paradox::ScriptManager::Register( \
+		#Type, &::Paradox::CreateScript<Type>, &::Paradox::FieldList<Type>::Get), true)
+
+#define PX_PROPERTY(Type, Name, DefaultValue) \
+	Type Name = DefaultValue; \
+	static inline const bool s_Internal_##Name = ::Paradox::AddField<Self, Type>(#Name, &Self::Name, DefaultValue)

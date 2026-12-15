@@ -255,4 +255,11 @@ foreach(t imgui TracyClient glfw glad stb_image)
     endif()
 endforeach()
 
-export(TARGETS ${PX_EXPORT_TARGETS} FILE "${CMAKE_SOURCE_DIR}/ParadoxTargets.cmake")
+# When hot reloading for the editor, this needs to be in the source folder
+# However when packaging the runtime, it overrides it so this switch fixes the issue.
+if (PX_INCLUDE_EDITOR)
+    set(PX_EXPORT_FILE_PATH "${CMAKE_SOURCE_DIR}/ParadoxTargets.cmake")
+else()
+    set(PX_EXPORT_FILE_PATH "${CMAKE_BINARY_DIR}/ParadoxTargets.cmake")
+endif()
+export(TARGETS ${PX_EXPORT_TARGETS} FILE "${PX_EXPORT_FILE_PATH}")

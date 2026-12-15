@@ -3,10 +3,12 @@
 #include "Paradox/Core/Base.h"
 #include "Paradox/Scene/UUID.h"
 #include "Paradox/Renderer/Camera.h"
+#include "Paradox/Scene/Scripts/ScriptFields.h"
 
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/glm.hpp>
 #include <glm/gtx/quaternion.hpp>
+#include <any>
 
 namespace Paradox
 {
@@ -51,6 +53,7 @@ namespace Paradox
 	{
 		std::string scriptName;
 		class EntityScript* instance = nullptr;
+		std::unordered_map<std::string, FieldValue> fieldValues;
 	};
 
 	struct ScriptComponent

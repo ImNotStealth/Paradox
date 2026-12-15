@@ -5,12 +5,17 @@
 
 class SinBounce : public Paradox::EntityScript
 {
+	PX_BODY(SinBounce);
+
 public:
 	void OnCreate() override;
 	void OnUpdate(float deltaTime) override;
 
 private:
-	float m_Time = 0.f;
-};
+	PX_PROPERTY(float, m_Frequency, 2.f);
+	PX_PROPERTY(float, m_Amplitude, 1.f);
+	PX_PROPERTY(float, m_Spread, 1.0f);
 
-PX_SCRIPT(SinBounce);
+	float m_Time = 0.f;
+	float m_StartY = 0.f;
+};

@@ -19,8 +19,8 @@ namespace Paradox
 		PX_CORE_INFO("Init ScriptManager");
 		s_Instance = new ScriptManager();
 
-		for (auto& [name, factory] : PendingFactories())
-			s_Instance->AddFactory(name, factory);
+		for (auto& p : PendingFactories())
+			s_Instance->AddFactory(p.name, p.factory, p.fields);
 		PendingFactories().clear();
 	}
 
@@ -64,6 +64,7 @@ namespace Paradox
 			return;
 
 		m_Factories.clear();
+		m_FieldLists.clear();
 
 		PX_CORE_ASSERT(m_LibraryHandle);
 #ifdef PX_PLATFORM_WINDOWS
@@ -76,15 +77,15 @@ namespace Paradox
 		PX_CORE_INFO("Unloaded Library");
 	}
 
-	void ScriptManager::Register(const std::string& name, FactoryFn factory)
+	void ScriptManager::Register(const std::string& name, FactoryFn factory, FieldListFn fields)
 	{
 		if (!s_Instance)
 		{
 			// Do not log anything here. In this path Log isn't initialized yet.
-			PendingFactories().emplace_back(name, factory);
+			PendingFactories().push_back({ name, factory, fields });
 			return;
 		}
-		s_Instance->AddFactory(name, factory);
+		s_Instance->AddFactory(name, factory, fields);
 	}
 
 	EntityScript* ScriptManager::Create(const std::string& name)
@@ -120,24 +121,32 @@ namespace Paradox
 		return result;
 	}
 
+	const std::vector<FieldProperties>& ScriptManager::GetFields(const std::string& name)
+	{
+		static const std::vector<FieldProperties> empty;
+		auto it = m_FieldLists.find(name);
+		return it != m_FieldLists.end() ? it->second() : empty;
+	}
+
 	ScriptManager& ScriptManager::Get()
 	{
 		PX_CORE_ASSERT(s_Instance);
 		return *s_Instance;
 	}
 
-	void ScriptManager::AddFactory(const std::string& name, FactoryFn factory)
+	void ScriptManager::AddFactory(const std::string& name, FactoryFn factory, FieldListFn fields)
 	{
 		PX_CORE_INFO("Registered Script: {0}", name);
 		if (m_Factories.find(name) != m_Factories.end())
 			PX_CORE_WARN("Script {0} already exists, using newest entry.", name);
 		m_Factories[name] = factory;
+		m_FieldLists[name] = fields;
 	}
 
 	// When scripts are built statically and registered, ScriptManager hasn't been created yet so we queue them here.
-	std::vector<std::pair<std::string, ScriptManager::FactoryFn>>& ScriptManager::PendingFactories()
+	std::vector<ScriptManager::PendingScript>& ScriptManager::PendingFactories()
 	{
-		static std::vector<std::pair<std::string, FactoryFn>> pending;
+		static std::vector<PendingScript> pending;
 		return pending;
 	}
 }

@@ -4,6 +4,7 @@
 #include "Utils/EditorIcons.h"
 
 #include <Paradox/ImGui/ImGuiUtils.h>
+#include <Paradox/Scene/Scripts/EntityScript.h>
 #include <Paradox/Assets/Metadata/Texture2DMetadata.h>
 #include <imgui.h>
 #include <misc/cpp/imgui_stdlib.h>
@@ -237,7 +238,7 @@ namespace Paradox
 		}
 
 		std::string removedScript;
-		for (const auto& [name, script] : comp)
+		for (auto& [name, script] : comp)
 		{
 			const ImGuiTreeNodeFlags treeNodeFlags = ImGuiTreeNodeFlags_DefaultOpen |
 				ImGuiTreeNodeFlags_Framed |
@@ -266,6 +267,8 @@ namespace Paradox
 			}
 
 			ImGui::Columns(1);
+
+			const std::vector<FieldProperties>& fieldProperties = ScriptManager::Get().GetFields(script.scriptName);
 			if (open)
 			{
 				if (std::find(availableScriptNames.begin(), availableScriptNames.end(), name) == availableScriptNames.end())
@@ -275,11 +278,35 @@ namespace Paradox
 					ImGui::PopStyleColor();
 				}
 
-				// Fields here
+				for (const FieldProperties& field : fieldProperties)
+				{
+					auto it = script.fieldValues.find(field.name);
+					if (it == script.fieldValues.end() || it->second.index() != field.defaultValue.index())
+						it = script.fieldValues.insert_or_assign(field.name, field.defaultValue).first;
+					FieldValue& value = it->second;
+
+					bool changed = false;
+					switch (field.type)
+					{
+					case FieldType::Bool:
+						changed = ImGui::Checkbox(field.name.c_str(), &std::get<bool>(value));
+						break;
+					case FieldType::Int:
+						changed = ImGui::DragInt(field.name.c_str(), &std::get<int>(value));
+						break;
+					case FieldType::Float:
+						changed = ImGui::DragFloat(field.name.c_str(), &std::get<float>(value));
+						break;
+					}
+
+					if (changed && script.instance)
+						field.applyFunc(script.instance, value);
+				}
 				ImGui::TreePop();
 			}
 
-			ImGui::Dummy({ 0.f, 5.f });
+			if (!fieldProperties.empty())
+				ImGui::Dummy({ 0.f, 5.f });
 		}
 
 		if (!addedScript.empty())

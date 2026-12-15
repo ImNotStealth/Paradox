@@ -11,7 +11,6 @@ if(NOT EXISTS "${PX_SCRIPTS_DIR}")
 endif()
 
 option(PX_BUILD_DLL "Build scripts as a DLL" OFF)
-set(PX_ENGINE_DIR "" CACHE PATH "Engine source root (static mode only)")
 set(PX_EXPORT_FILE "" CACHE FILEPATH "Path to ParadoxTargets.cmake")
 
 project(${PX_PROJECT_NAME} LANGUAGES CXX C)

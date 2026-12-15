@@ -102,6 +102,14 @@ namespace Paradox
 						}
 						script.instance->m_Self = Entity(entity, this);
 						script.instance->m_Scene = this;
+
+						for (const FieldProperties& field : ScriptManager::Get().GetFields(script.scriptName))
+						{
+							auto it = script.fieldValues.find(field.name);
+							if (it != script.fieldValues.end() && it->second.index() == field.defaultValue.index())
+								field.applyFunc(script.instance, it->second);
+						}
+
 						script.instance->OnCreate();
 					}
 					script.instance->OnUpdate(deltaTime);
@@ -329,6 +337,25 @@ namespace Paradox
 				{
 					writer.Key(name);
 					writer.StartObject();
+					for (const FieldProperties& field : ScriptManager::Get().GetFields(name))
+					{
+						auto it = script.fieldValues.find(field.name);
+						const FieldValue& value = (it != script.fieldValues.end() && it->second.index() == field.defaultValue.index()) ? it->second : field.defaultValue;
+
+						writer.Key(field.name);
+						switch (field.type)
+						{
+						case FieldType::Bool:
+							writer.Bool(std::get<bool>(value));
+							break;
+						case FieldType::Int:
+							writer.Int(std::get<int>(value));
+							break;
+						case FieldType::Float:
+							writer.Double(std::get<float>(value));
+							break;
+						}
+					}
 					writer.EndObject();
 				}
 				writer.EndObject();
@@ -429,7 +456,38 @@ namespace Paradox
 
 				ScriptComponent& script = entity.AddComponent<ScriptComponent>();
 				for (auto it = scriptVal.MemberBegin(); it != scriptVal.MemberEnd(); it++)
-					script.AddScript(it->name.GetString());
+				{
+					const std::string& scriptName = it->name.GetString();
+					if (!script.AddScript(scriptName))
+						continue;
+
+					ScriptComponentEntry& entry = script.scripts[scriptName];
+					const rapidjson::Value& fieldsVal = it->value;
+
+					for (const FieldProperties& field : ScriptManager::Get().GetFields(scriptName))
+					{
+						auto member = fieldsVal.FindMember(field.name);
+						if (member == fieldsVal.MemberEnd())
+							continue;
+
+						const rapidjson::Value& v = member->value;
+						switch (field.type)
+						{
+						case FieldType::Bool:
+							if (v.IsBool())
+								entry.fieldValues[field.name] = v.GetBool();
+							break;
+						case FieldType::Int:
+							if (v.IsInt())
+								entry.fieldValues[field.name] = v.GetInt();
+							break;
+						case FieldType::Float:
+							if (v.IsNumber())
+								entry.fieldValues[field.name] = v.GetFloat();
+							break;
+						}
+					}
+				}
 			}
 		}
 

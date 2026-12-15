@@ -7,7 +7,6 @@ using namespace Paradox;
 
 void Controller::OnCreate()
 {
-	PX_WARN("On Create!");
 	SpriteComponent& comp = m_Self.GetOrAddComponent<SpriteComponent>();
 	comp.color = glm::vec4(1.f, 0.f, 1.f, 1.f);
 }

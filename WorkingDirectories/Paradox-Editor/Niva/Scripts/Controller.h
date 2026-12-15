@@ -6,8 +6,8 @@
 class Controller : public Paradox::EntityScript
 {
 public:
+	PX_BODY(Controller);
+
 	void OnCreate() override;
 	void OnUpdate(float deltaTime) override;
 };
-
-PX_SCRIPT(Controller);
