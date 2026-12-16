@@ -6,13 +6,18 @@
 namespace Paradox
 {
 	class EntityScript;
+	class UUID;
 
 	enum FieldType
 	{
 		Bool,
 		Int,
 		Float,
-		String
+		String,
+		Vec2,
+		Vec3,
+		Vec4,
+		Uuid
 	};
 
 	template<typename T> struct FieldTypeOf;
@@ -20,8 +25,12 @@ namespace Paradox
 	template<> struct FieldTypeOf<int> { static constexpr FieldType value = Int; };
 	template<> struct FieldTypeOf<float> { static constexpr FieldType value = Float; };
 	template<> struct FieldTypeOf<std::string> { static constexpr FieldType value = String; };
+	template<> struct FieldTypeOf<glm::vec2> { static constexpr FieldType value = Vec2; };
+	template<> struct FieldTypeOf<glm::vec3> { static constexpr FieldType value = Vec3; };
+	template<> struct FieldTypeOf<glm::vec4> { static constexpr FieldType value = Vec4; };
+	template<> struct FieldTypeOf<UUID> { static constexpr FieldType value = Uuid; };
 
-	using FieldValue = std::variant<bool, int, float, std::string>;
+	using FieldValue = std::variant<bool, int, float, std::string, glm::vec2, glm::vec3, glm::vec4, UUID>;
 
 	struct FieldProperties
 	{

@@ -8,7 +8,7 @@ using namespace Paradox;
 void Controller::OnCreate()
 {
 	SpriteComponent& comp = m_Self.GetOrAddComponent<SpriteComponent>();
-	comp.color = glm::vec4(1.f, 0.f, 1.f, 1.f);
+	comp.color = m_StartColor;
 }
 
 void Controller::OnUpdate(float deltaTime)
@@ -32,8 +32,8 @@ void Controller::OnUpdate(float deltaTime)
 		rotation--;
 
 	TransformComponent& transform = m_Self.GetComponent<TransformComponent>();
-	transform.position += direction * deltaTime;
-	transform.rotation.z += rotation * deltaTime;
+	transform.position += direction * glm::vec3(m_MovementSpeed.x, m_MovementSpeed.y, 0.f) * deltaTime;
+	transform.rotation.z += rotation * m_RotationSpeed * deltaTime;
 
 	SpriteComponent& comp = m_Self.GetComponent<SpriteComponent>();
 

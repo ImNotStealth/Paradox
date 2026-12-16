@@ -354,6 +354,39 @@ namespace Paradox
 						case FieldType::Float:
 							writer.Double(std::get<float>(value));
 							break;
+						case FieldType::Vec2:
+						{
+							glm::vec2 vec = std::get<glm::vec2>(value);
+							writer.StartArray();
+							writer.Double(vec.x);
+							writer.Double(vec.y);
+							writer.EndArray();
+							break;
+						}
+						case FieldType::Vec3:
+						{
+							glm::vec3 vec = std::get<glm::vec3>(value);
+							writer.StartArray();
+							writer.Double(vec.x);
+							writer.Double(vec.y);
+							writer.Double(vec.z);
+							writer.EndArray();
+							break;
+						}
+						case FieldType::Vec4:
+						{
+							glm::vec4 vec = std::get<glm::vec4>(value);
+							writer.StartArray();
+							writer.Double(vec.x);
+							writer.Double(vec.y);
+							writer.Double(vec.z);
+							writer.Double(vec.w);
+							writer.EndArray();
+							break;
+						}
+						case FieldType::Uuid:
+							writer.String(std::get<UUID>(value).ToString());
+							break;
 						}
 					}
 					writer.EndObject();
@@ -484,6 +517,55 @@ namespace Paradox
 						case FieldType::Float:
 							if (v.IsNumber())
 								entry.fieldValues[field.name] = v.GetFloat();
+							break;
+						case FieldType::Vec2:
+						{
+							if (v.IsArray())
+							{
+								glm::vec2 vec;
+								if (v[0].IsNumber())
+									vec.x = v[0].GetFloat();
+								if (v[1].IsNumber())
+									vec.y = v[1].GetFloat();
+								entry.fieldValues[field.name] = vec;
+							}
+							break;
+						}
+						case FieldType::Vec3:
+						{
+							if (v.IsArray())
+							{
+								glm::vec3 vec;
+								if (v[0].IsNumber())
+									vec.x = v[0].GetFloat();
+								if (v[1].IsNumber())
+									vec.y = v[1].GetFloat();
+								if (v[2].IsNumber())
+									vec.z = v[2].GetFloat();
+								entry.fieldValues[field.name] = vec;
+							}
+							break;
+						}
+						case FieldType::Vec4:
+						{
+							if (v.IsArray())
+							{
+								glm::vec4 vec;
+								if (v[0].IsNumber())
+									vec.x = v[0].GetFloat();
+								if (v[1].IsNumber())
+									vec.y = v[1].GetFloat();
+								if (v[2].IsNumber())
+									vec.z = v[2].GetFloat();
+								if (v[3].IsNumber())
+									vec.w = v[3].GetFloat();
+								entry.fieldValues[field.name] = vec;
+							}
+							break;
+						}
+						case FieldType::Uuid:
+							if (UUID::IsValid(v.GetString()))
+								entry.fieldValues[field.name] = UUID(v.GetString());
 							break;
 						}
 					}

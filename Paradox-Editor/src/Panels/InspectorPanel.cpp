@@ -297,6 +297,21 @@ namespace Paradox
 					case FieldType::Float:
 						changed = ImGui::DragFloat(field.name.c_str(), &std::get<float>(value));
 						break;
+					case FieldType::String:
+						changed = ImGui::InputText(field.name.c_str(), &std::get<std::string>(value));
+						break;
+					case FieldType::Vec2:
+						changed = ImGui::DragFloat2(field.name.c_str(), glm::value_ptr(std::get<glm::vec2>(value)));
+						break;
+					case FieldType::Vec3:
+						changed = ImGui::DragFloat3(field.name.c_str(), glm::value_ptr(std::get<glm::vec3>(value)));
+						break;
+					case FieldType::Vec4:
+						changed = ImGui::DragFloat4(field.name.c_str(), glm::value_ptr(std::get<glm::vec4>(value)));
+						break;
+					case FieldType::Uuid:
+						changed = ImGuiUtils::TextureSlot(std::get<UUID>(value), m_MissingTexture);
+						break;
 					}
 
 					if (changed && script.instance)
