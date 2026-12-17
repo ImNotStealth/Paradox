@@ -69,6 +69,8 @@ namespace Paradox
 			GLFWmonitor* monitor = glfwGetPrimaryMonitor();
 			const GLFWvidmode* mode = glfwGetVideoMode(monitor);
 			m_Window = glfwCreateWindow(mode->width, mode->height, m_WindowData.title.c_str(), monitor, nullptr);
+			m_WindowData.width = mode->width;
+			m_WindowData.height = mode->height;
 		}
 		else
 			m_Window = glfwCreateWindow(m_WindowData.width, m_WindowData.height, m_WindowData.title.c_str(), nullptr, nullptr);
@@ -82,7 +84,7 @@ namespace Paradox
 		}
 		
 		if (m_WindowData.maximized)
-			glfwMaximizeWindow(m_Window);
+			Maximize();
 
 		s_GLFWWindowCount++;
 
@@ -118,6 +120,10 @@ namespace Paradox
 	void GLFWWindow::Maximize()
 	{
 		glfwMaximizeWindow(m_Window);
+		int width, height;
+		glfwGetWindowSize(m_Window, &width, &height);
+		m_WindowData.width = width;
+		m_WindowData.height = height;
 	}
 
 	void GLFWWindow::SetTitle(const std::string& title)

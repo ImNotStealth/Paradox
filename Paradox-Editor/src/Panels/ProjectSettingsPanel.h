@@ -16,7 +16,6 @@ namespace Paradox
 
 	private:
 		void DrawDescriptionSettings();
-		void DrawRuntimeSettings();
 		void DrawPackageSettings();
 		void DrawWindowsSettings();
 		void DrawLinuxSettings();

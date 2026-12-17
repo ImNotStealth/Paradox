@@ -1,11 +1,15 @@
 {
     "FileVersion": 1,
     "BuildConfig": "Debug",
-    "FullRebuild": true,
+    "FullRebuild": false,
     "BuildAsLibrary": true,
-    "IncludeImGui": false,
+    "IncludeImGui": true,
     "IncludeTracy": false,
     "IncludeSpdLog": false,
+    "WindowWidth": 1280,
+    "WindowHeight": 720,
+    "Maximized": false,
+    "Fullscreen": true,
     "Windows": {
         "IconFilePath": "Assets/Icon.ico",
         "DefaultGraphicsAPI": "Vulkan",

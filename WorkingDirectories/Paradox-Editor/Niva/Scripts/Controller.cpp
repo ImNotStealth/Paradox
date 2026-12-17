@@ -51,6 +51,9 @@ void Controller::OnUpdate(float deltaTime)
 	hsv.x = std::fmod(hsv.x + deltaTime * 60.0f, 360.0f);
 
 	comp.color = glm::vec4(glm::rgbColor(hsv), 1.f);
+
+	if (Input::IsKeyPressed(Keyboard::Space) && !m_SceneHandle.empty())
+		SceneManager::Get().SetSceneByHandle(UUID(m_SceneHandle));
 }
 
 #ifdef PX_INCLUDE_IMGUI

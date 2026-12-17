@@ -29,9 +29,9 @@ namespace Paradox
 
 #define PX_BODY(Type) \
 	using Self = Type; \
-	static inline const bool s_Internal_Script##Type = (::Paradox::ScriptManager::Register( \
+	static inline const bool s_InternalDoNotUse_Script##Type = (::Paradox::ScriptManager::Register( \
 		#Type, &::Paradox::CreateScript<Type>, &::Paradox::FieldList<Type>::Get), true)
 
 #define PX_PROPERTY(Type, Name, DefaultValue) \
 	Type Name = DefaultValue; \
-	static inline const bool s_Internal_##Name = ::Paradox::AddField<Self, Type>(#Name, &Self::Name, DefaultValue)
+	static inline const bool s_InternalDoNotUse_##Name = ::Paradox::AddField<Self, Type>(#Name, &Self::Name, DefaultValue)

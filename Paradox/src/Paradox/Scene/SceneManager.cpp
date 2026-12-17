@@ -26,23 +26,25 @@ namespace Paradox
 		s_Instance = nullptr;
 	}
 
-	void SceneManager::SetScene(Reference<Scene> scene)
+	void SceneManager::Update()
 	{
+		if (!m_QueuedScene)
+			return;
+
 		const bool isPlaying = m_SceneState == SceneState::Playing;
 		if (isPlaying && m_ActiveScene)
 			m_ActiveScene->EndPlay();
-	
-		if (!scene)
-			return;
 
 		if (isPlaying)
 		{
 			Reference<Scene> newScene = CreateRef<Scene>();
-			scene->Copy(newScene);
+			m_QueuedScene->Copy(newScene);
 			m_ActiveScene = newScene;
 		}
 		else
-			m_ActiveScene = scene;
+			m_ActiveScene = m_QueuedScene;
+
+		m_QueuedScene = nullptr;
 	}
 
 	void SceneManager::SetSceneByHandle(const UUID& sceneHandle)

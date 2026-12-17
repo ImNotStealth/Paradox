@@ -15,7 +15,6 @@ namespace Paradox
         : Panel("Project Settings"), m_AppRef((EditorApp&)Application::Get())
     {
         m_SettingsCategories.emplace("Description", PX_BIND_FN(DrawDescriptionSettings));
-        m_SettingsCategories.emplace("Runtime", PX_BIND_FN(DrawRuntimeSettings));
         m_SettingsCategories.emplace("Package", PX_BIND_FN(DrawPackageSettings));
         m_SettingsCategories.emplace("Windows", PX_BIND_FN(DrawWindowsSettings));
         m_SettingsCategories.emplace("Linux", PX_BIND_FN(DrawLinuxSettings));
@@ -60,7 +59,7 @@ namespace Paradox
         {
             ImGui::BeginGroup();
             ImGui::BeginChild("ItemView", ImVec2(0, -ImGui::GetFrameHeightWithSpacing()));
-            ImGui::PushFont(ImGui::GetIO().Fonts->Fonts[1], ImGui::GetFontSize() * 1.2f);
+            ImGui::PushFont(ImGui::GetIO().Fonts->Fonts[1], ImGui::GetFontSize() * 1.4f);
             ImGui::TextUnformatted(m_SelectedCategory.c_str());
             ImGui::PopFont();
             ImGui::Separator();
@@ -103,24 +102,16 @@ namespace Paradox
         ImGui::TextUnformatted("Author");
         ImGui::AlignTextToFramePadding();
         ImGui::TextUnformatted("Copyright");
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextUnformatted("Start Scene");
+        ImGuiUtils::HelpMarker("Right click a Scene in the Asset Browser and click 'Copy UUID' to obtain its ID.");
 
         ImGui::TableNextColumn();
 
         ImGui::InputText("##ProjectVersion", &props.version);
         ImGui::InputText("##Author", &props.author);
         ImGui::InputText("##Copyright", &props.copyright);
-    }
 
-    void ProjectSettingsPanel::DrawRuntimeSettings()
-    {
-        ProjectProperties& props = Project::GetActive()->GetProperties();
-
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted("Start Scene");
-        ImGuiUtils::HelpMarker("Right click a Scene in the Asset Browser and click 'Copy UUID' to obtain its ID.");
-
-        ImGui::TableNextColumn();
-        
         std::string sceneUuid = props.startScene.ToString();
         if (ImGui::InputText("##SceneUUID", &sceneUuid))
             props.startScene = UUID(sceneUuid);
@@ -135,28 +126,22 @@ namespace Paradox
     void ProjectSettingsPanel::DrawPackageSettings()
     {
         PlatformPackageConfigProperties& props = Project::GetActive()->GetPlatformPackageProperties();
+        const ImVec2 dummySize = { 0.f, ImGui::GetFontSize() + ImGui::GetStyle().FramePadding.y * 2 };
 
-        ImGui::AlignTextToFramePadding();
+        // Compilation
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::PushFont(ImGui::GetIO().Fonts->Fonts[1], ImGui::GetFontSize() * 1.1f);
+        ImGui::TextUnformatted("Compilation");
+        ImGui::PopFont();
+        ImGui::TableSetColumnIndex(1);
+        ImGui::Dummy(dummySize);
+
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
         ImGui::TextUnformatted("Build Config");
         ImGuiUtils::HelpMarker("Debug: Includes Debug Symbols and all debugging features\nRelease: Excludes Debug Symbols but keeps debugging features\nDist: Production Build (Enabling Full Rebuild is recommended)");
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted("Full Rebuild");
-        ImGuiUtils::HelpMarker("Clears the build cache if enabled when packaging the project, disable for Dist builds to prevent issues.");
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted("Build as Library");
-        ImGuiUtils::HelpMarker("Should the Engine and Scripts be separate files or included in the executable?");
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted("Include ImGui");
-        ImGuiUtils::HelpMarker("If your Scripts do not use it, it should be disabled to increase performance.");
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted("Include Tracy");
-        ImGuiUtils::HelpMarker("Will have no effect on Dist builds.");
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted("Include SpdLog");
-        ImGuiUtils::HelpMarker("Will have no effect on Dist builds.");
-
-        ImGui::TableNextColumn();
-
+        ImGui::TableSetColumnIndex(1);
         const char* buildConfigs[] = { "Debug", "Release", "Dist" };
         int buildConfigIndex = 0;
         for (int i = 0; i < IM_ARRAYSIZE(buildConfigs); i++)
@@ -169,11 +154,73 @@ namespace Paradox
         }
         if (ImGui::Combo("##BuildConfig", &buildConfigIndex, buildConfigs, IM_ARRAYSIZE(buildConfigs)))
             props.buildConfig = buildConfigs[buildConfigIndex];
+
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextUnformatted("Full Rebuild");
+        ImGuiUtils::HelpMarker("Clears the build cache if enabled when packaging the project, disable for Dist builds to prevent issues.");
+        ImGui::TableSetColumnIndex(1);
         ImGui::Checkbox("##FullRebuild", &props.fullRebuild);
+
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextUnformatted("Build as Library");
+        ImGuiUtils::HelpMarker("Should the Engine and Scripts be separate files or included in the executable?");
+        ImGui::TableSetColumnIndex(1);
         ImGui::Checkbox("##BuildLibrary", &props.buildAsLibrary);
+
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextUnformatted("Include ImGui");
+        ImGuiUtils::HelpMarker("If your Scripts do not use it, it should be disabled to increase performance.");
+        ImGui::TableSetColumnIndex(1);
         ImGui::Checkbox("##IncludeImGui", &props.includeImGui);
+
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextUnformatted("Include Tracy");
+        ImGuiUtils::HelpMarker("Will have no effect on Dist builds.");
+        ImGui::TableSetColumnIndex(1);
         ImGui::Checkbox("##IncludeTracy", &props.includeTracy);
+
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextUnformatted("Include SpdLog");
+        ImGuiUtils::HelpMarker("Will have no effect on Dist builds.");
+        ImGui::TableSetColumnIndex(1);
         ImGui::Checkbox("##IncludeSpdLog", &props.includeSpdLog);
+
+        // Default Window Settings
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::PushFont(ImGui::GetIO().Fonts->Fonts[1], ImGui::GetFontSize() * 1.1f);
+        ImGui::TextUnformatted("Default Window Settings");
+        ImGui::PopFont();
+        ImGui::TableSetColumnIndex(1);
+        ImGui::Dummy(dummySize);
+
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextUnformatted("Window Size");
+        ImGui::TableSetColumnIndex(1);
+        glm::ivec2 windowSize = { props.windowWidth, props.windowHeight };
+        if (ImGui::InputInt2("##WindowSize", glm::value_ptr(windowSize)))
+        {
+            props.windowWidth = windowSize.x;
+            props.windowHeight = windowSize.y;
+        }
+
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextUnformatted("Fullscreen");
+        ImGui::TableSetColumnIndex(1);
+        ImGui::Checkbox("##Fullscreen", &props.fullscreen);
+
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextUnformatted("Maximized");
+        ImGui::TableSetColumnIndex(1);
+        ImGui::Checkbox("##Maximized", &props.maximized);
     }
 
     void ProjectSettingsPanel::DrawWindowsSettings()
@@ -245,7 +292,6 @@ namespace Paradox
         VitaPackageConfigProperties& props = Project::GetActive()->GetPlatformPackageProperties().vitaProperties;
 
         ImGui::TableSetColumnIndex(0);
-        ImGui::AlignTextToFramePadding();
         ImGui::TextUnformatted("TitleID");
         ImGuiUtils::HelpMarker("This should be unique to your app.\nShould follow a format of 4 chars for the company and 5 for a build number.\nExample: PRDX00001");
         ImGui::TableSetColumnIndex(1);

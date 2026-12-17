@@ -86,7 +86,7 @@ void RuntimeApp::OnUpdate(float deltaTime)
 {
     Reference<Scene> activeScene = SceneManager::Get().GetActiveScene();
 
-    if (m_NeedResize && !IsMinimized())
+    if (m_NeedResize && activeScene && !IsMinimized())
     {
         const uint32_t width = GetWindow().GetWidth();
         const uint32_t height = GetWindow().GetHeight();
@@ -99,7 +99,8 @@ void RuntimeApp::OnUpdate(float deltaTime)
 
     Renderer2D::BeginFrame();
 
-    activeScene->Update(deltaTime);
+    if (activeScene)
+        activeScene->Update(deltaTime);
 
     Renderer2D::EndFrame();
 
@@ -111,13 +112,13 @@ void RuntimeApp::OnUpdate(float deltaTime)
 #ifdef PX_INCLUDE_IMGUI
 void RuntimeApp::OnImGuiRender(float deltaTime)
 {
+    const Reference<Scene> scene = SceneManager::Get().GetActiveScene();
     ImGui::Begin("Debug");
     ImGui::Text("Renderer2D");
     ImGui::Text("\tDrawCalls: %d", Renderer2D::GetStatistics().drawCalls);
     ImGui::Text("\tQuadCount: %d", Renderer2D::GetStatistics().quadCount);
     ImGui::Text("Average: %.3f ms/frame (%.1f FPS)", deltaTime * 1000.f, 1.f / deltaTime);
     ImGui::Text("Scene");
-    Reference<Scene> scene = SceneManager::Get().GetActiveScene();
     if (scene)
     {
         ImGui::Text("\tName: %s", scene->GetName().c_str());
@@ -131,8 +132,7 @@ void RuntimeApp::OnImGuiRender(float deltaTime)
         GetWindow().SetVSync(isVsync);
     ImGui::End();
 
-    Reference<Scene> activeScene = SceneManager::Get().GetActiveScene();
-    if (activeScene)
-        activeScene->OnImGuiRender(deltaTime);
+    if (scene)
+        scene->OnImGuiRender(deltaTime);
 }
 #endif

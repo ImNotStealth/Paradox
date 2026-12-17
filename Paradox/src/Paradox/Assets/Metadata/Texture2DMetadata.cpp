@@ -104,5 +104,3 @@ namespace Paradox
 		return Texture2D::Create(textureProps, m_SourceAssetPath);
 	}
 }
-
-

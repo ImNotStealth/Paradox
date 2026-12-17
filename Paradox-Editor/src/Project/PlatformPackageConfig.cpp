@@ -40,6 +40,14 @@ namespace Paradox
 		writer.Bool(m_Properties.includeTracy);
 		writer.Key("IncludeSpdLog");
 		writer.Bool(m_Properties.includeSpdLog);
+		writer.Key("WindowWidth");
+		writer.Int(m_Properties.windowWidth);
+		writer.Key("WindowHeight");
+		writer.Int(m_Properties.windowHeight);
+		writer.Key("Maximized");
+		writer.Bool(m_Properties.maximized);
+		writer.Key("Fullscreen");
+		writer.Bool(m_Properties.fullscreen);
 
 		writer.Key("Windows");
 		writer.StartObject();
@@ -158,6 +166,18 @@ namespace Paradox
 
 		if (document.HasMember("IncludeSpdLog") && document["IncludeSpdLog"].IsBool())
 			m_Properties.includeSpdLog = document["IncludeSpdLog"].GetBool();
+
+		if (document.HasMember("WindowWidth") && document["WindowWidth"].IsInt())
+			m_Properties.windowWidth = document["WindowWidth"].GetInt();
+
+		if (document.HasMember("WindowHeight") && document["WindowHeight"].IsInt())
+			m_Properties.windowHeight = document["WindowHeight"].GetInt();
+
+		if (document.HasMember("Maximized") && document["Maximized"].IsBool())
+			m_Properties.maximized = document["Maximized"].GetBool();
+
+		if (document.HasMember("Fullscreen") && document["Fullscreen"].IsBool())
+			m_Properties.fullscreen = document["Fullscreen"].GetBool();
 
 		// Windows
 		if (document["Windows"].HasMember("IconFilePath") && document["Windows"]["IconFilePath"].IsString())

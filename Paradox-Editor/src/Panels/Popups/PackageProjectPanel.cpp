@@ -226,6 +226,10 @@ namespace Paradox
         configProps.loadScriptsAsLibrary = platformPackageProps.buildAsLibrary;
 
         configProps.windowProperties.title = projectProps.name;
+        configProps.windowProperties.width = platformPackageProps.windowWidth;
+        configProps.windowProperties.height = platformPackageProps.windowHeight;
+        configProps.windowProperties.fullscreen = platformPackageProps.fullscreen;
+        configProps.windowProperties.maximized = platformPackageProps.maximized;
         configProps.windowProperties.vsync = false;
 #ifdef PX_PLATFORM_WINDOWS
 	    configProps.windowProperties.graphicsAPI = platformPackageProps.windowsProperties.defaultGraphicsAPI;

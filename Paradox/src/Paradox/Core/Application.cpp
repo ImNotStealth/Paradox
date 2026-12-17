@@ -66,6 +66,8 @@ namespace Paradox {
 				}
 
 				Renderer::EndFrame();
+
+				SceneManager::Get().Update();
 			}
 
 			m_Window->OnUpdate();

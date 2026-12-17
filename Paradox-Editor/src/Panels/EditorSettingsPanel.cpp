@@ -44,7 +44,7 @@ namespace Paradox
         {
             ImGui::BeginGroup();
             ImGui::BeginChild("ItemView", ImVec2(0, -ImGui::GetFrameHeightWithSpacing()));
-            ImGui::PushFont(ImGui::GetIO().Fonts->Fonts[1], ImGui::GetFontSize() * 1.2f);
+            ImGui::PushFont(ImGui::GetIO().Fonts->Fonts[1], ImGui::GetFontSize() * 1.4f);
             ImGui::TextUnformatted(m_SelectedCategory.c_str());
             ImGui::PopFont();
             ImGui::Separator();
@@ -131,30 +131,70 @@ namespace Paradox
     void EditorSettingsPanel::DrawViewportSettings()
     {
         EditorConfigProperties& props = EditorConfig::GetProperties();
+        const ImVec2 dummySize = { 0.f, ImGui::GetFontSize() + ImGui::GetStyle().FramePadding.y * 2 };
 
-        ImGui::AlignTextToFramePadding();
+        // Editor Camera
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::PushFont(ImGui::GetIO().Fonts->Fonts[1], ImGui::GetFontSize() * 1.1f);
+        ImGui::TextUnformatted("Editor Camera");
+        ImGui::PopFont();
+        ImGui::TableSetColumnIndex(1);
+        ImGui::Dummy(dummySize);
+
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
         ImGui::TextUnformatted("Camera Speed");
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted("Gizmo Snap");
-        ImGuiUtils::HelpMarker("The Gizmo will snap to these values if LCTRL is held down.");
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted("Draw Grid");
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted("Grid Scale");
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted("Grid Size");
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted("Grid Color");
-
-        ImGui::TableNextColumn();
-
+        ImGui::TableSetColumnIndex(1);
         if (ImGui::DragFloat("##CameraSpeed", &props.cameraSpeed, 0.01f))
             m_AppRef.GetCamera().SetSpeed(props.cameraSpeed);
-        
+
+        // Gizmo
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::PushFont(ImGui::GetIO().Fonts->Fonts[1], ImGui::GetFontSize() * 1.1f);
+        ImGui::TextUnformatted("Gizmo");
+        ImGui::PopFont();
+        ImGui::TableSetColumnIndex(1);
+        ImGui::Dummy(dummySize);
+
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextUnformatted("Gizmo Snap");
+        ImGui::TableSetColumnIndex(1);
         ImGui::SliderFloat("##SnapValue", &props.gizmoSnap, 0.1f, 10.f, "%.1f");
+
+        // Grid
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::PushFont(ImGui::GetIO().Fonts->Fonts[1], ImGui::GetFontSize() * 1.1f);
+        ImGui::TextUnformatted("Grid");
+        ImGui::PopFont();
+        ImGui::TableSetColumnIndex(1);
+        ImGui::Dummy(dummySize);
+
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextUnformatted("Draw Grid");
+        ImGui::TableSetColumnIndex(1);
         ImGui::Checkbox("##DrawGrid", &props.drawGrid);
+
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextUnformatted("Scale");
+        ImGui::TableSetColumnIndex(1);
         ImGui::DragFloat("##GridScale", &props.gridScale);
+
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextUnformatted("Size");
+        ImGui::TableSetColumnIndex(1);
         ImGui::DragFloat("##GridSize", &props.gridSize, 0.01f, 0.01f, 1.f);
+
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextUnformatted("Color");
+        ImGui::TableSetColumnIndex(1);
         ImGui::ColorEdit4("##GridColor", glm::value_ptr(props.gridColor));
     }
 }
