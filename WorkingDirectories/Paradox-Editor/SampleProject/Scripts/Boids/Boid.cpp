@@ -6,15 +6,11 @@
 #define _USE_MATH_DEFINES
 #include <math.h>
 
-#define MAX_WIDTH 100.f
-#define MAX_HEIGHT 50.f
-
-
 void Boid::OnCreate()
 {
     TransformComponent& transform = m_Self.GetComponent<TransformComponent>();
-    transform.position.x = (std::rand() / (float)RAND_MAX) * MAX_WIDTH;
-    transform.position.y = (std::rand() / (float)RAND_MAX) * MAX_HEIGHT;
+    transform.position.x = (std::rand() / (float)RAND_MAX) * BoidManager::s_WorldWidth;
+    transform.position.y = (std::rand() / (float)RAND_MAX) * BoidManager::s_WorldHeight;
 
     SpriteComponent& sprite = m_Self.GetOrAddComponent<SpriteComponent>();
     sprite.texture = UUID("33feeacb0b584e7eb8982590c667562c");
@@ -56,53 +52,61 @@ void Boid::OnUpdate(float deltaTime)
     glm::vec3& position = transform.position;
     position += glm::vec3(m_Velocity.x, m_Velocity.y, 0.f) * deltaTime;
 
-    if (position.x < 0)       position.x += MAX_WIDTH;
-    if (position.x >= MAX_WIDTH)  position.x -= MAX_WIDTH;
-    if (position.y < 0)       position.y += MAX_HEIGHT;
-    if (position.y >= MAX_HEIGHT)  position.y -= MAX_HEIGHT;
+    if (position.x < 0)       position.x += BoidManager::s_WorldWidth;
+    if (position.x >= BoidManager::s_WorldWidth)  position.x -= BoidManager::s_WorldWidth;
+    if (position.y < 0)       position.y += BoidManager::s_WorldHeight;
+    if (position.y >= BoidManager::s_WorldHeight)  position.y -= BoidManager::s_WorldHeight;
 }
 
 void Boid::Flock()
 {
     PX_PROFILE_FUNCTION();
     BoidManager& m = BoidManager::Get();
-    const std::vector<Entity>& entities = m.GetBoids();
-    const glm::vec3 selfPos = m_Self.GetComponent<TransformComponent>().position;
 
+    if (m_Index < 0)
+    {
+        m_Acceleration = glm::vec2(0.f);
+        return;
+    }
+
+    const glm::vec2 selfPos = m.GetPosition(m_Index);
     const float rSep = m.m_RadiusSeparation, rAli = m.m_RadiusAlignment, rCoh = m.m_RadiusCohesion;
     const float maxR2 = std::max({ rSep, rAli, rCoh }) * std::max({ rSep, rAli, rCoh });
 
     glm::vec2 sep(0.f), ali(0.f), coh(0.f);
     int sepN = 0, aliN = 0, cohN = 0;
 
-    for (Entity other : entities)
-    {
-        const glm::vec2 diff = glm::vec2(selfPos - other.GetComponent<TransformComponent>().position); // self - other
-        const float d2 = glm::dot(diff, diff);
-        if (d2 == 0.f || d2 >= maxR2)
-            continue;                       // cheap early-out, no sqrt
-
-        const float d = std::sqrt(d2);
-
-        if (d < rSep)
+    m.ForEachNearby(selfPos, [&](int j)
         {
-            sep += (diff / d) * (rSep - d);  // same as normalize(diff) * rSep * coeff
-            ++sepN;
-        }
-        if (d < rAli)
-        {
-            if (Boid* ob = other.GetComponent<ScriptComponent>().GetScript<Boid>("Boid"))
+            if (j == m_Index)
+                return;
+
+            const glm::vec2 diff = selfPos - m.GetPosition(j);
+            const float d2 = glm::dot(diff, diff);
+            if (d2 == 0.f || d2 >= maxR2)
+                return;
+
+            const float d = std::sqrt(d2);
+
+            if (d < rSep)
             {
-                ali += ((rAli - d) / rAli) * glm::normalize(ob->m_Velocity);
+                sep += (diff / d) * (rSep - d);
+                ++sepN;
+            }
+            if (d < rAli)
+            {
+                const glm::vec2 v = m.GetVelocity(j);
+                const float len = glm::length(v);
+                if (len > 0.f)
+                    ali += ((rAli - d) / rAli) * (v / len);
                 ++aliN;
             }
-        }
-        if (d < rCoh)
-        {
-            coh += ((rCoh - d) / rCoh) * -diff;   // other - self
-            ++cohN;
-        }
-    }
+            if (d < rCoh)
+            {
+                coh += ((rCoh - d) / rCoh) * -diff;
+                ++cohN;
+            }
+        });
 
     if (sepN) sep /= (float)sepN;
     if (aliN) ali /= (float)aliN;

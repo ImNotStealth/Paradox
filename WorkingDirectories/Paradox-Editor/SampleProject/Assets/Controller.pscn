@@ -1,25 +1,20 @@
 {
     "FileVersion": 1,
     "Entities": {
-        "4862e2bc024240398e5ba24ce6f827f5": {
-            "Name": "Controller",
+        "f9a0bcbc77c84e22abd77f0db0cfeff8": {
+            "Name": "Camera",
             "Transform": {
-                "Position": [-1.0, 0.0, 0.0],
+                "Position": [0.0, 0.0, 5.0],
                 "Rotation": [0.0, -0.0, 0.0],
                 "Scale": [1.0, 1.0, 1.0]
             },
-            "Sprite": {
-                "Texture": "33feeacb0b584e7eb8982590c667562c",
-                "Color": [1.0, 1.0, 1.0, 1.0],
-                "TilingFactor": 1.0,
-                "UV0": [0.0, 0.0],
-                "UV1": [1.0, 1.0]
-            },
-            "Script": {
-                "Controller": {
-                    "m_RotationSpeed": 1.0,
-                    "m_MovementSpeed": [1.0, 1.0]
-                }
+            "Camera": {
+                "Projection": "Perspective",
+                "UseViewportSize": true,
+                "FieldOfView": 45.0,
+                "OrthographicSize": 10.0,
+                "NearClip": 0.10000000149011612,
+                "FarClip": 1000.0
             }
         },
         "d9a00dd605ac484a914f8fbe9b8c4ccb": {
@@ -39,24 +34,31 @@
             "Script": {
                 "Controller": {
                     "m_RotationSpeed": 5.0,
-                    "m_MovementSpeed": [3.0, 5.0]
+                    "m_MovementSpeed": [2.0, 3.0, 1.0],
+                    "m_ControlZAxis": false
                 }
             }
         },
-        "f9a0bcbc77c84e22abd77f0db0cfeff8": {
-            "Name": "Camera",
+        "4862e2bc024240398e5ba24ce6f827f5": {
+            "Name": "Controller",
             "Transform": {
-                "Position": [0.0, 0.0, 5.0],
+                "Position": [-1.0, 0.0, 0.0],
                 "Rotation": [0.0, -0.0, 0.0],
                 "Scale": [1.0, 1.0, 1.0]
             },
-            "Camera": {
-                "Projection": "Perspective",
-                "UseViewportSize": true,
-                "FieldOfView": 45.0,
-                "OrthographicSize": 10.0,
-                "NearClip": 0.10000000149011612,
-                "FarClip": 1000.0
+            "Sprite": {
+                "Texture": "33feeacb0b584e7eb8982590c667562c",
+                "Color": [1.0, 1.0, 1.0, 1.0],
+                "TilingFactor": 1.0,
+                "UV0": [0.0, 0.0],
+                "UV1": [1.0, 1.0]
+            },
+            "Script": {
+                "Controller": {
+                    "m_RotationSpeed": 1.0,
+                    "m_MovementSpeed": [1.0, 1.0, 1.0],
+                    "m_ControlZAxis": false
+                }
             }
         }
     }

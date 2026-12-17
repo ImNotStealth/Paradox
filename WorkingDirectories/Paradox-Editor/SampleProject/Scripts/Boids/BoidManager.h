@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Boids/SpatialGrid.h"
+
 #include <Paradox/Scene/Scripts/EntityScript.h>
 #include <Paradox/Scene/Scripts/ScriptManager.h>
 
@@ -11,6 +13,16 @@ class BoidManager : public EntityScript
 
 public:
 	void OnCreate() override;
+	void OnUpdate(float deltaTime) override;
+
+	static constexpr float s_WorldWidth = 200.f;
+	static constexpr float s_WorldHeight = 100.f;
+
+	const glm::vec2& GetPosition(int i) const { return m_Positions[i]; }
+	const glm::vec2& GetVelocity(int i) const { return m_Velocities[i]; }
+
+	template<typename Fn>
+	void ForEachNearby(const glm::vec2& p, Fn&& fn) const { m_Grid.ForEachNearby(p, fn); }
 
 	inline const std::vector<Entity>& GetBoids() { return m_Boids; }
 
@@ -29,6 +41,8 @@ public:
 
 private:
 	std::vector<Entity> m_Boids;
+	std::vector<glm::vec2> m_Positions, m_Velocities;
+	SpatialGrid m_Grid;
 
 	static BoidManager* s_Instance;
 };

@@ -15,6 +15,13 @@
                 "OrthographicSize": 10.0,
                 "NearClip": 0.10000000149011612,
                 "FarClip": 1000.0
+            },
+            "Script": {
+                "Controller": {
+                    "m_RotationSpeed": 1.0,
+                    "m_MovementSpeed": [20.0, 20.0, 20.0],
+                    "m_ControlZAxis": true
+                }
             }
         },
         "f60e3ebc04264b3db0dc0a9b7ce7a893": {
@@ -26,7 +33,7 @@
             },
             "Script": {
                 "BoidManager": {
-                    "m_BoidCount": 500,
+                    "m_BoidCount": 10000,
                     "m_MaxSpeed": 10.0,
                     "m_RadiusSeparation": 2.5,
                     "m_RadiusAlignment": 4.0,

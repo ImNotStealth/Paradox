@@ -19,4 +19,5 @@ private:
 public:
 	PX_PROPERTY(glm::vec2, m_Velocity, glm::vec2());
 	PX_PROPERTY(glm::vec2, m_Acceleration, glm::vec2());
+	int m_Index = -1;
 };

@@ -48,6 +48,8 @@ namespace Paradox
 		writer.Bool(m_Properties.maximized);
 		writer.Key("Fullscreen");
 		writer.Bool(m_Properties.fullscreen);
+		writer.Key("VSync");
+		writer.Bool(m_Properties.vsync);
 
 		writer.Key("Windows");
 		writer.StartObject();
@@ -178,6 +180,9 @@ namespace Paradox
 
 		if (document.HasMember("Fullscreen") && document["Fullscreen"].IsBool())
 			m_Properties.fullscreen = document["Fullscreen"].GetBool();
+
+		if (document.HasMember("VSync") && document["VSync"].IsBool())
+			m_Properties.vsync = document["VSync"].GetBool();
 
 		// Windows
 		if (document["Windows"].HasMember("IconFilePath") && document["Windows"]["IconFilePath"].IsString())

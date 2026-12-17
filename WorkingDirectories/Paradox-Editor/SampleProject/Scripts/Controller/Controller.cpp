@@ -18,12 +18,23 @@ void Controller::OnUpdate(float deltaTime)
 		direction.y--;
 
 	float rotation = 0.f;
-	if (Input::IsKeyPressed(Keyboard::Q))
-		rotation++;
-	if (Input::IsKeyPressed(Keyboard::E))
-		rotation--;
+	if (m_ControlZAxis)
+	{
+		if (Input::IsKeyPressed(Keyboard::Q))
+			direction.z++;
+		if (Input::IsKeyPressed(Keyboard::E))
+			direction.z--;
+	}
+	else
+	{
+		if (Input::IsKeyPressed(Keyboard::Q))
+			rotation++;
+		if (Input::IsKeyPressed(Keyboard::E))
+			rotation--;
+	}
+
 
 	TransformComponent& transform = m_Self.GetComponent<TransformComponent>();
-	transform.position += direction * glm::vec3(m_MovementSpeed.x, m_MovementSpeed.y, 0.f) * deltaTime;
+	transform.position += direction * glm::vec3(m_MovementSpeed.x, m_MovementSpeed.y, m_MovementSpeed.z) * deltaTime;
 	transform.rotation.z += rotation * m_RotationSpeed * deltaTime;
 }

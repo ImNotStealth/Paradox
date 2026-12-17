@@ -35,7 +35,7 @@ namespace Paradox
 		bool buildAsLibrary = true;
 		bool includeImGui = false, includeTracy = false, includeSpdLog = false;
 		uint32_t windowWidth = 1280, windowHeight = 720;
-		bool maximized = false, fullscreen = false;
+		bool maximized = false, fullscreen = false, vsync = true;
 		WindowsPackageConfigProperties windowsProperties;
 		LinuxPackageConfigProperties linuxProperties;
 		VitaPackageConfigProperties vitaProperties;

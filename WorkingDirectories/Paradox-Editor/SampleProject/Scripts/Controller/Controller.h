@@ -14,5 +14,6 @@ public:
 
 private:
 	PX_PROPERTY(float, m_RotationSpeed, 1.f);
-	PX_PROPERTY(glm::vec2, m_MovementSpeed, glm::vec2(1.f, 1.f));
+	PX_PROPERTY(glm::vec3, m_MovementSpeed, glm::vec3(1.f, 1.f, 1.f));
+	PX_PROPERTY(bool, m_ControlZAxis, false);
 };

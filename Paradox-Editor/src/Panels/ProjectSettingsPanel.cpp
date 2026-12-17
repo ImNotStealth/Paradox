@@ -221,6 +221,12 @@ namespace Paradox
         ImGui::TextUnformatted("Maximized");
         ImGui::TableSetColumnIndex(1);
         ImGui::Checkbox("##Maximized", &props.maximized);
+
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextUnformatted("VSync");
+        ImGui::TableSetColumnIndex(1);
+        ImGui::Checkbox("##VSync", &props.vsync);
     }
 
     void ProjectSettingsPanel::DrawWindowsSettings()

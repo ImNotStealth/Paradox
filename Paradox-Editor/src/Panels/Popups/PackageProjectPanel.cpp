@@ -230,7 +230,7 @@ namespace Paradox
         configProps.windowProperties.height = platformPackageProps.windowHeight;
         configProps.windowProperties.fullscreen = platformPackageProps.fullscreen;
         configProps.windowProperties.maximized = platformPackageProps.maximized;
-        configProps.windowProperties.vsync = false;
+        configProps.windowProperties.vsync = platformPackageProps.vsync;
 #ifdef PX_PLATFORM_WINDOWS
 	    configProps.windowProperties.graphicsAPI = platformPackageProps.windowsProperties.defaultGraphicsAPI;
 #elif defined(PX_PLATFORM_LINUX)
