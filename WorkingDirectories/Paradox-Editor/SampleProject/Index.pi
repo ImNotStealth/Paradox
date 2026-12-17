@@ -1,0 +1,21 @@
+{
+    "FileVersion": 1,
+    "Assets": {
+        "33feeacb0b584e7eb8982590c667562c": {
+            "AssetType": "Texture2D",
+            "MetaPath": "Assets/Textures/Paradox.png.pm"
+        },
+        "b2388a288ba04c7bb398f99c669db280": {
+            "AssetType": "Scene",
+            "MetaPath": "Assets/Boids.pscn.pm"
+        },
+        "e54ce34eadc643ef93d7881c0bf7eb4e": {
+            "AssetType": "Scene",
+            "MetaPath": "Assets/Controller.pscn.pm"
+        },
+        "e7d33263187f4549839d6c91e568e456": {
+            "AssetType": "Directory",
+            "MetaPath": "Assets/Textures.pm"
+        }
+    }
+}

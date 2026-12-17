@@ -37,7 +37,8 @@ namespace Paradox
 		std::string name;
 		FieldType type;
 		FieldValue defaultValue;
-		std::function<void(EntityScript*, const FieldValue&)> applyFunc;
+		std::function<void(EntityScript*, const FieldValue&)> setFunc;
+		std::function<void(EntityScript*, FieldValue&)> getFunc;
 	};
 
 	template<typename Self>
@@ -59,6 +60,10 @@ namespace Paradox
 				[member](EntityScript* e, const FieldValue& v)
 				{
 					static_cast<Self*>(e)->*member = std::get<F>(v);
+				},
+				[member](EntityScript* e, FieldValue& v)
+				{
+					v = static_cast<Self*>(e)->*member;
 				}
 			});
 		return true;

@@ -285,6 +285,9 @@ namespace Paradox
 						it = script.fieldValues.insert_or_assign(field.name, field.defaultValue).first;
 					FieldValue& value = it->second;
 
+					if (script.instance)
+						field.getFunc(script.instance, value);
+
 					bool changed = false;
 					switch (field.type)
 					{
@@ -315,7 +318,7 @@ namespace Paradox
 					}
 
 					if (changed && script.instance)
-						field.applyFunc(script.instance, value);
+						field.setFunc(script.instance, value);
 				}
 				ImGui::TreePop();
 			}

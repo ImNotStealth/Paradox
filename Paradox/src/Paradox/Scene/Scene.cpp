@@ -86,6 +86,7 @@ namespace Paradox
 		}
 
 		{ // Script Components
+			PX_PROFILE_SCOPE("Script Update");
 			auto view = m_Registry.view<ScriptComponent>();
 			for (auto entity : view)
 			{
@@ -110,7 +111,7 @@ namespace Paradox
 						{
 							auto it = script.fieldValues.find(field.name);
 							if (it != script.fieldValues.end() && it->second.index() == field.defaultValue.index())
-								field.applyFunc(script.instance, it->second);
+								field.setFunc(script.instance, it->second);
 						}
 
 						script.instance->OnCreate();

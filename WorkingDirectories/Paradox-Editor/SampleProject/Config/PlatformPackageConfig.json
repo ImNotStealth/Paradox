@@ -1,0 +1,31 @@
+{
+    "FileVersion": 1,
+    "BuildConfig": "Release",
+    "FullRebuild": false,
+    "BuildAsLibrary": true,
+    "IncludeImGui": true,
+    "IncludeTracy": false,
+    "IncludeSpdLog": false,
+    "WindowWidth": 1280,
+    "WindowHeight": 720,
+    "Maximized": true,
+    "Fullscreen": false,
+    "Windows": {
+        "IconFilePath": "",
+        "DefaultGraphicsAPI": "Vulkan",
+        "IncludeVulkan": true,
+        "IncludeOpenGL": true
+    },
+    "Linux": {
+        "DefaultGraphicsAPI": "Vulkan",
+        "IncludeVulkan": true,
+        "IncludeOpenGL": true
+    },
+    "PSVita": {
+        "TitleID": "PRDX00001",
+        "SplashTexture": "00000000000040008000000000000000",
+        "BubbleIconTexture": "00000000000040008000000000000000",
+        "BackgroundTexture": "00000000000040008000000000000000",
+        "LaunchTexture": "00000000000040008000000000000000"
+    }
+}

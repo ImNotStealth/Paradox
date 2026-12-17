@@ -76,6 +76,15 @@ namespace Paradox
 			scripts.erase(scriptName);
 		}
 
+		template<typename T>
+		T* GetScript(const std::string& scriptName)
+		{
+			auto it = scripts.find(scriptName);
+			if (it == scripts.end())
+				return nullptr;
+			return Cast<T>(it->second.instance);
+		}
+
 		std::map<std::string, ScriptComponentEntry>::iterator begin() { return scripts.begin(); }
 		std::map<std::string, ScriptComponentEntry>::iterator end() { return scripts.end(); }
 

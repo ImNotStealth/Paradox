@@ -1,0 +1,42 @@
+{
+    "FileVersion": 1,
+    "Entities": {
+        "b2b3e1f08abd470a9c0b8eb9e4a9f67a": {
+            "Name": "Camera",
+            "Transform": {
+                "Position": [50.0, 20.0, 80.0],
+                "Rotation": [0.0, -0.0, 0.0],
+                "Scale": [1.0, 1.0, 1.0]
+            },
+            "Camera": {
+                "Projection": "Perspective",
+                "UseViewportSize": true,
+                "FieldOfView": 45.0,
+                "OrthographicSize": 10.0,
+                "NearClip": 0.10000000149011612,
+                "FarClip": 1000.0
+            }
+        },
+        "f60e3ebc04264b3db0dc0a9b7ce7a893": {
+            "Name": "BoidManager",
+            "Transform": {
+                "Position": [0.0, 0.0, 0.0],
+                "Rotation": [0.0, 0.0, 0.0],
+                "Scale": [1.0, 1.0, 1.0]
+            },
+            "Script": {
+                "BoidManager": {
+                    "m_BoidCount": 500,
+                    "m_MaxSpeed": 10.0,
+                    "m_RadiusSeparation": 2.5,
+                    "m_RadiusAlignment": 4.0,
+                    "m_RadiusCohesion": 4.0,
+                    "m_WeightSeparation": 0.20000000298023225,
+                    "m_WeightAlignment": 0.10000000149011612,
+                    "m_WeightCohesion": 0.10000000149011612,
+                    "m_WeightTotal": 400.0
+                }
+            }
+        }
+    }
+}
