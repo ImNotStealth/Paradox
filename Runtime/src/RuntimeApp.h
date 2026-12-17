@@ -32,6 +32,5 @@ private:
     Shared<IndexBuffer> m_PresentIB = nullptr;
     bool m_NeedResize = true;
 
-    Reference<Scene> m_Scene;
     Shared<AssetManager> m_AssetManager;
 };

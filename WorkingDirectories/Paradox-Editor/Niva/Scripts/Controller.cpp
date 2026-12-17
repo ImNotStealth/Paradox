@@ -3,12 +3,20 @@
 #include <Paradox.h>
 #include <glm/gtx/color_space.hpp>
 
+#ifdef PX_INCLUDE_IMGUI
+#include <imgui.h>
+#endif
+
 using namespace Paradox;
 
 void Controller::OnCreate()
 {
 	SpriteComponent& comp = m_Self.GetOrAddComponent<SpriteComponent>();
 	comp.color = m_StartColor;
+
+#ifdef PX_INCLUDE_IMGUI
+	ImGui::SetCurrentContext((ImGuiContext*)Application::Get().GetImGuiContext());
+#endif
 }
 
 void Controller::OnUpdate(float deltaTime)
@@ -44,3 +52,19 @@ void Controller::OnUpdate(float deltaTime)
 
 	comp.color = glm::vec4(glm::rgbColor(hsv), 1.f);
 }
+
+#ifdef PX_INCLUDE_IMGUI
+void Controller::OnImGuiRender(float deltaTime)
+{
+	ImGui::Begin("Controller");
+	if (ImGui::Button("Switch Scene"))
+	{
+		if (!m_SceneHandle.empty())
+		{
+			Reference<Scene> scene = AssetManager::Get()->GetAsset<Scene>(UUID(m_SceneHandle));
+			SceneManager::Get().SetScene(scene);
+		}
+	}
+	ImGui::End();
+}
+#endif

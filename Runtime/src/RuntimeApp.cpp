@@ -73,7 +73,7 @@ RuntimeApp::RuntimeApp(const RuntimeConfigProperties& runtimeProps, const Comman
         ScriptManager::Get().Load(std::filesystem::absolute(libraryName));
     }
 
-    m_Scene = m_AssetManager->GetAsset<Scene>(runtimeProps.startScene);
+    SceneManager::Get().SetScene(m_AssetManager->GetAsset<Scene>(runtimeProps.startScene));
 }
 
 void RuntimeApp::OnEvent(Event & event)
@@ -84,20 +84,22 @@ void RuntimeApp::OnEvent(Event & event)
 
 void RuntimeApp::OnUpdate(float deltaTime)
 {
+    Reference<Scene> activeScene = SceneManager::Get().GetActiveScene();
+
     if (m_NeedResize && !IsMinimized())
     {
         const uint32_t width = GetWindow().GetWidth();
         const uint32_t height = GetWindow().GetHeight();
         m_SceneFramebuffer->Resize(width, height);
         m_SwapchainFramebuffer->Resize(width, height);
-        m_Scene->Resize(width, height);
+        activeScene->Resize(width, height);
 
         m_NeedResize = false;
     }
 
     Renderer2D::BeginFrame();
 
-    m_Scene->Update(deltaTime);
+    activeScene->Update(deltaTime);
 
     Renderer2D::EndFrame();
 
@@ -118,5 +120,9 @@ void RuntimeApp::OnImGuiRender(float deltaTime)
     if (ImGui::Checkbox("Toggle VSync", &isVsync))
         GetWindow().SetVSync(isVsync);
     ImGui::End();
+
+    Reference<Scene> activeScene = SceneManager::Get().GetActiveScene();
+    if (activeScene)
+        activeScene->OnImGuiRender(deltaTime);
 }
 #endif

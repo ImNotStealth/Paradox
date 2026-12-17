@@ -126,7 +126,7 @@ namespace Paradox
             props.startScene = UUID(sceneUuid);
         ImGui::SameLine();
         if (ImGui::Button("Use Current Scene"))
-            props.startScene = !m_AppRef.GetActiveScene() ? UUID::EMPTY : m_AppRef.GetActiveScene()->GetAssetHandle();
+            props.startScene = !SceneManager::Get().GetActiveScene() ? UUID::EMPTY : SceneManager::Get().GetActiveScene()->GetAssetHandle();
         ImGui::SameLine();
         if (ImGui::Button("Clear"))
             props.startScene = UUID::EMPTY;

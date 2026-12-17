@@ -14,6 +14,30 @@
                 "TilingFactor": 1.0,
                 "UV0": [0.0, 0.0],
                 "UV1": [1.0, 1.0]
+            },
+            "Script": {
+                "Controller": {
+                    "m_RotationSpeed": 1.0,
+                    "m_MovementSpeed": [1.0, 1.0],
+                    "m_StartColor": [1.0, 0.0, 1.0, 1.0],
+                    "m_SceneHandle": "00bfd13e48ba4e24920dc04f53ef1208"
+                }
+            }
+        },
+        "acedca6da570477fb87c22e6a67acb7a": {
+            "Name": "Camera",
+            "Transform": {
+                "Position": [2.5, 0.0, 4.0],
+                "Rotation": [0.0, -0.0, 0.0],
+                "Scale": [1.0, 1.0, 1.0]
+            },
+            "Camera": {
+                "Projection": "Perspective",
+                "UseViewportSize": true,
+                "FieldOfView": 45.0,
+                "OrthographicSize": 10.0,
+                "NearClip": 0.10000000149011612,
+                "FarClip": 1000.0
             }
         }
     }

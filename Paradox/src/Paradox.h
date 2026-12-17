@@ -16,7 +16,7 @@
 #include "Paradox/Renderer/Camera.h"
 #include "Paradox/Renderer/Framebuffer.h"
 
-#include "Paradox/Scene/Scene.h"
+#include "Paradox/Scene/SceneManager.h"
 #include "Paradox/Scene/Components.h"
 #include "Paradox/Scene/Entity.h"
 #include "Paradox/Scene/Scripts/ScriptManager.h"

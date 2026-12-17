@@ -145,8 +145,10 @@ namespace Paradox
 			m_SceneFramebuffer->Resize(viewportSize.x, viewportSize.y);
 			m_CompositeFramebuffer->Resize(viewportSize.x, viewportSize.y);
 			m_Camera.SetViewportSize(viewportSize.x, viewportSize.y);
-			if (m_ActiveScene)
-				m_ActiveScene->Resize(viewportSize.x, viewportSize.y);
+
+			Reference<Scene> activeScene = SceneManager::Get().GetActiveScene();
+			if (activeScene)
+				activeScene->Resize(viewportSize.x, viewportSize.y);
 			m_NeedResize = false;
 		}
 
@@ -170,9 +172,12 @@ namespace Paradox
 				m_EditorScene->UpdateEditor(m_Camera);
 			break;
 		case SceneState::Playing:
-			if (m_ActiveScene)
-				m_ActiveScene->Update(deltaTime);
+		{
+			Reference<Scene> activeScene = SceneManager::Get().GetActiveScene();
+			if (activeScene)
+				activeScene->Update(deltaTime);
 			break;
+		}
 		}
 		Renderer2D::EndFrame();
 
@@ -234,8 +239,9 @@ namespace Paradox
 
 		m_PanelManager.OnImGuiRender(deltaTime);
 
-		if (m_ActiveScene && m_SceneState == SceneState::Playing)
-			m_ActiveScene->OnImGuiRender(deltaTime);
+		Reference<Scene> activeScene = SceneManager::Get().GetActiveScene();
+		if (activeScene && m_SceneState == SceneState::Playing)
+			activeScene->OnImGuiRender(deltaTime);
 
 		ImGui::End(); //Dockspace
 
@@ -321,6 +327,13 @@ namespace Paradox
 		}
 	}
 
+	void EditorApp::SetScene(Reference<EditorScene> scene)
+	{
+		m_SelectedEntity = Entity();
+		m_EditorScene = scene;
+		SceneManager::Get().SetSceneEditor(scene);
+	}
+
 	void EditorApp::BeginPlay()
 	{
 		if (!m_EditorScene)
@@ -332,11 +345,12 @@ namespace Paradox
 			return;
 		}
 
-		m_ActiveScene = CreateRef<EditorScene>();
-		m_EditorScene->Copy(m_ActiveScene);
+		Reference<Scene> newScene = CreateRef<EditorScene>();
+		m_EditorScene->Copy(newScene);
 
 		const glm::vec2& size = m_ViewportPanel->GetViewportSize();
-		m_ActiveScene->Resize(size.x, size.y);
+		newScene->Resize(size.x, size.y);
+		SceneManager::Get().SetSceneEditor(newScene);
 
 		m_SelectedEntity = Entity();
 		m_SceneState = SceneState::Playing;
@@ -345,10 +359,8 @@ namespace Paradox
 	void EditorApp::EndPlay()
 	{
 		m_SceneState = SceneState::Stopped;
-		if (m_ActiveScene)
-			m_ActiveScene->EndPlay();
 
-		m_ActiveScene = m_EditorScene;
+		SceneManager::Get().SetSceneEditor(m_EditorScene);
 		m_SelectedEntity = Entity();
 	}
 

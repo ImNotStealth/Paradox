@@ -21,7 +21,7 @@ namespace Paradox
 
 		m_WindowHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
 
-		m_Scene = m_AppRef.GetActiveScene();
+		m_Scene = SceneManager::Get().GetActiveScene();
 		if (!m_Scene)
 		{
 			ImGui::Text("No Scene");

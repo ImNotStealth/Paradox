@@ -31,7 +31,10 @@ namespace Paradox
 		{
 			ScriptComponent& scriptComp = view.get<ScriptComponent>(entity);
 			for (auto& [name, script] : scriptComp)
-				ScriptManager::Get().Destroy(script.instance);
+			{
+				if (script.instance)
+					ScriptManager::Get().Destroy(script.instance);
+			}
 		}
 	}
 
@@ -354,6 +357,9 @@ namespace Paradox
 						case FieldType::Float:
 							writer.Double(std::get<float>(value));
 							break;
+						case FieldType::String:
+							writer.String(std::get<std::string>(value));
+							break;
 						case FieldType::Vec2:
 						{
 							glm::vec2 vec = std::get<glm::vec2>(value);
@@ -517,6 +523,10 @@ namespace Paradox
 						case FieldType::Float:
 							if (v.IsNumber())
 								entry.fieldValues[field.name] = v.GetFloat();
+							break;
+						case FieldType::String:
+							if (v.IsString())
+								entry.fieldValues[field.name] = v.GetString();
 							break;
 						case FieldType::Vec2:
 						{

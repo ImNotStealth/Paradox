@@ -11,8 +11,13 @@ public:
 	void OnCreate() override;
 	void OnUpdate(float deltaTime) override;
 
+#ifdef PX_INCLUDE_IMGUI
+	void OnImGuiRender(float deltaTime) override;
+#endif
+
 private:
 	PX_PROPERTY(float, m_RotationSpeed, 1.f);
 	PX_PROPERTY(glm::vec2, m_MovementSpeed, glm::vec2(1.f, 1.f));
 	PX_PROPERTY(glm::vec4, m_StartColor, glm::vec4(1.f, 0.f, 1.f, 1.f));
+	PX_PROPERTY(std::string, m_SceneHandle, "");
 };
