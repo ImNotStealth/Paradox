@@ -21,14 +21,13 @@ namespace Paradox
 		EditorApp(const WindowCreateProperties& windowProps, CommandLineParser args);
 
 		inline Entity GetSelectedEntity() { return m_SelectedEntity; }
-		inline SceneState GetSceneState() { return m_SceneState; }
 		inline EditorCamera& GetCamera() { return m_Camera; }
 		inline Shared<Framebuffer> GetCompositeFramebuffer() { return m_CompositeFramebuffer; }
 		inline Unique<ViewportPanel>& GetViewportPanel() { return m_ViewportPanel; }
 		inline Shared<EditorAssetManager> GetEditorAssetManager() { return m_EditorAssetManager; }
 		inline PanelManager& GetPanelManager() { return m_PanelManager; }
 
-		void SetScene(Reference<EditorScene> scene);
+		void SetEditorScene(Reference<EditorScene> scene);
 		inline void SetSelectedEntity(Entity entity) { m_SelectedEntity = entity; }
 
 		void BeginPlay();
@@ -66,7 +65,6 @@ namespace Paradox
 
 		PanelManager m_PanelManager;
 		Reference<EditorScene> m_EditorScene = nullptr;
-		SceneState m_SceneState = SceneState::Stopped;
 		Entity m_SelectedEntity;
 
 		Unique<ViewportPanel> m_ViewportPanel;

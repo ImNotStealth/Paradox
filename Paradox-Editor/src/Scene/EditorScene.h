@@ -10,12 +10,6 @@ namespace Paradox
 	class EditorCamera;
 	class TransformComponent;
 
-	enum class SceneState
-	{
-		Stopped,
-		Playing
-	};
-
 	class EditorScene : public Scene
 	{
 	public:

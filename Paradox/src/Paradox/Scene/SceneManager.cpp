@@ -1,6 +1,8 @@
 #include "pxpch.h"
 #include "SceneManager.h"
 
+#include "Paradox/Assets/AssetManager.h"
+
 namespace Paradox
 {
 	SceneManager* SceneManager::s_Instance = nullptr;
@@ -26,24 +28,27 @@ namespace Paradox
 
 	void SceneManager::SetScene(Reference<Scene> scene)
 	{
-		if (m_ActiveScene)
+		const bool isPlaying = m_SceneState == SceneState::Playing;
+		if (isPlaying && m_ActiveScene)
 			m_ActiveScene->EndPlay();
 	
 		if (!scene)
 			return;
 
-		Reference<Scene> newScene = CreateRef<Scene>();
-		scene->Copy(newScene);
-
-		m_ActiveScene = scene;
+		if (isPlaying)
+		{
+			Reference<Scene> newScene = CreateRef<Scene>();
+			scene->Copy(newScene);
+			m_ActiveScene = newScene;
+		}
+		else
+			m_ActiveScene = scene;
 	}
 
-	void SceneManager::SetSceneEditor(Reference<Scene> scene)
+	void SceneManager::SetSceneByHandle(const UUID& sceneHandle)
 	{
-		if (!scene)
-			return;
-
-		m_ActiveScene = scene;
+		PX_CORE_ASSERT(AssetManager::IsValid());
+		SetScene(AssetManager::Get()->GetAsset<Scene>(sceneHandle));
 	}
 
 	SceneManager& SceneManager::Get()

@@ -5,6 +5,12 @@
 
 namespace Paradox
 {
+	enum class SceneState
+	{
+		Stopped,
+		Playing
+	};
+
 	class PARADOX_API SceneManager
 	{
 	public:
@@ -12,14 +18,17 @@ namespace Paradox
 		static void Shutdown();
 
 		inline Reference<Scene> GetActiveScene() { return m_ActiveScene; }
+		inline SceneState GetSceneState() { return m_SceneState; }
 
 		void SetScene(Reference<Scene> scene);
-		void SetSceneEditor(Reference<Scene> scene);
-		 
+		void SetSceneByHandle(const UUID& sceneHandle);
+		inline void SetSceneState(SceneState state) { m_SceneState = state; }
+
 		static SceneManager& Get();
 
 	private:
 		Reference<Scene> m_ActiveScene = nullptr;
+		SceneState m_SceneState = SceneState::Stopped;
 		
 		static SceneManager* s_Instance;
 	};

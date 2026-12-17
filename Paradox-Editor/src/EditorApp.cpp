@@ -120,7 +120,7 @@ namespace Paradox
 
 		if (event.GetEventType() == EventType::ProjectChanged && Project::GetActive())
 		{
-			SetScene(nullptr);
+			SetEditorScene(nullptr);
 
 			const ProjectProperties& projectProperties = Project::GetActive()->GetProperties();
 			Application::Get().GetWindow().SetTitle("Paradox Editor - " + projectProperties.name);
@@ -128,7 +128,7 @@ namespace Paradox
 			{
 				Reference<EditorScene> scene = AssetManager::Get()->GetAsset<EditorScene>(projectProperties.startScene);
 				if (scene)
-					SetScene(scene);
+					SetEditorScene(scene);
 				else
 					PX_WARN("Failed to open Start Scene: {0}", projectProperties.startScene.ToString());
 			}
@@ -160,12 +160,12 @@ namespace Paradox
 		m_GridUBS->GetCurrent()->SetData(&gridSettings, sizeof(GridSettings));
 
 		Renderer::BeginRenderPass(m_ScenePipeline);
-		if (editorConfigProps.drawGrid && m_SceneState == SceneState::Stopped)
+		if (editorConfigProps.drawGrid && SceneManager::Get().GetSceneState() == SceneState::Stopped)
 			Renderer::DrawIndexed(m_VertexBuffer, m_IndexBuffer);
 		Renderer::EndRenderPass();
 
 		Renderer2D::BeginFrame();
-		switch (m_SceneState)
+		switch (SceneManager::Get().GetSceneState())
 		{
 		case SceneState::Stopped:
 			if (m_EditorScene)
@@ -240,7 +240,7 @@ namespace Paradox
 		m_PanelManager.OnImGuiRender(deltaTime);
 
 		Reference<Scene> activeScene = SceneManager::Get().GetActiveScene();
-		if (activeScene && m_SceneState == SceneState::Playing)
+		if (activeScene && SceneManager::Get().GetSceneState() == SceneState::Playing)
 			activeScene->OnImGuiRender(deltaTime);
 
 		ImGui::End(); //Dockspace
@@ -327,11 +327,11 @@ namespace Paradox
 		}
 	}
 
-	void EditorApp::SetScene(Reference<EditorScene> scene)
+	void EditorApp::SetEditorScene(Reference<EditorScene> scene)
 	{
 		m_SelectedEntity = Entity();
 		m_EditorScene = scene;
-		SceneManager::Get().SetSceneEditor(scene);
+		SceneManager::Get().SetScene(scene);
 	}
 
 	void EditorApp::BeginPlay()
@@ -345,22 +345,22 @@ namespace Paradox
 			return;
 		}
 
-		Reference<Scene> newScene = CreateRef<EditorScene>();
+		Reference<Scene> newScene = CreateRef<Scene>();
 		m_EditorScene->Copy(newScene);
 
 		const glm::vec2& size = m_ViewportPanel->GetViewportSize();
 		newScene->Resize(size.x, size.y);
-		SceneManager::Get().SetSceneEditor(newScene);
-
+		
+		SceneManager::Get().SetSceneState(SceneState::Playing);
+		SceneManager::Get().SetScene(newScene);
+		
 		m_SelectedEntity = Entity();
-		m_SceneState = SceneState::Playing;
 	}
 
 	void EditorApp::EndPlay()
 	{
-		m_SceneState = SceneState::Stopped;
-
-		SceneManager::Get().SetSceneEditor(m_EditorScene);
+		SceneManager::Get().SetSceneState(SceneState::Stopped);
+		SceneManager::Get().SetScene(m_EditorScene);
 		m_SelectedEntity = Entity();
 	}
 

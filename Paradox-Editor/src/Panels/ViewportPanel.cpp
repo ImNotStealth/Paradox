@@ -73,7 +73,7 @@ namespace Paradox
 		DrawPlay();
 		DrawSettings();
 
-		const bool isPlayStopped = m_AppRef.GetSceneState() == SceneState::Stopped;
+		const bool isPlayStopped = SceneManager::Get().GetSceneState() == SceneState::Stopped;
 		if (isPlayStopped)
 		{
 			bool mousePressed = Input::IsMousePressed(Mouse::Button1);
@@ -154,7 +154,7 @@ namespace Paradox
 
 		ImVec2 buttonMin = ImGui::GetItemRectMin();
 
-		const bool isPlaying = m_AppRef.GetSceneState() == SceneState::Playing;
+		const bool isPlaying = SceneManager::Get().GetSceneState() == SceneState::Playing;
 		if (ImGuiUtils::IconButton("ViewportPlay", isPlaying ? m_StopIcon : m_PlayIcon, buttonSize))
 		{
 			if (isPlaying)

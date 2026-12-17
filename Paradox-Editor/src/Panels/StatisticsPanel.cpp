@@ -3,6 +3,7 @@
 #include "EditorApp.h"
 
 #include <Paradox.h>
+#include <Paradox/ImGui/ImGuiUtils.h>
 #include <imgui.h>
 
 namespace Paradox
@@ -30,6 +31,21 @@ namespace Paradox
 		{
 			ImGui::Text("\tDraw Calls: %d", Renderer2D::GetStatistics().drawCalls);
 			ImGui::Text("\tQuad Count: %d", Renderer2D::GetStatistics().quadCount);
+		}
+
+		if (ImGui::CollapsingHeader("Scene", ImGuiTreeNodeFlags_DefaultOpen))
+		{
+			Reference<Scene> scene = SceneManager::Get().GetActiveScene();
+			if (!scene)
+				ImGui::Text("No Scene");
+			else
+			{
+				ImGui::Text("\tName: %s", scene->GetName().c_str());
+				const UUID& uuid = scene->GetAssetHandle();
+				ImGui::Text("\tAsset Handle: %s", uuid.ToString().c_str());
+				if (uuid == UUID::EMPTY)
+					ImGuiUtils::HelpMarker("This scene is a copy and is not tracked by the AssetManager.");
+			}
 		}
 
 		ImGui::End();

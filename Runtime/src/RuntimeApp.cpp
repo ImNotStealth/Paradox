@@ -111,11 +111,21 @@ void RuntimeApp::OnUpdate(float deltaTime)
 #ifdef PX_INCLUDE_IMGUI
 void RuntimeApp::OnImGuiRender(float deltaTime)
 {
-    ImGui::Begin("Settings");
+    ImGui::Begin("Debug");
     ImGui::Text("Renderer2D");
     ImGui::Text("\tDrawCalls: %d", Renderer2D::GetStatistics().drawCalls);
     ImGui::Text("\tQuadCount: %d", Renderer2D::GetStatistics().quadCount);
     ImGui::Text("Average: %.3f ms/frame (%.1f FPS)", deltaTime * 1000.f, 1.f / deltaTime);
+    ImGui::Text("Scene");
+    Reference<Scene> scene = SceneManager::Get().GetActiveScene();
+    if (scene)
+    {
+        ImGui::Text("\tName: %s", scene->GetName().c_str());
+        ImGui::Text("\tAsset Handle: %s", scene->GetAssetHandle().ToString().c_str());
+    }
+    else
+        ImGui::Text("No Scene");
+    
     bool isVsync = GetWindow().IsVSync();
     if (ImGui::Checkbox("Toggle VSync", &isVsync))
         GetWindow().SetVSync(isVsync);

@@ -60,10 +60,7 @@ void Controller::OnImGuiRender(float deltaTime)
 	if (ImGui::Button("Switch Scene"))
 	{
 		if (!m_SceneHandle.empty())
-		{
-			Reference<Scene> scene = AssetManager::Get()->GetAsset<Scene>(UUID(m_SceneHandle));
-			SceneManager::Get().SetScene(scene);
-		}
+			SceneManager::Get().SetSceneByHandle(UUID(m_SceneHandle));
 	}
 	ImGui::End();
 }
