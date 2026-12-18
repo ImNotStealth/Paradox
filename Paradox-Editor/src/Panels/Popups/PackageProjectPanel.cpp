@@ -223,7 +223,7 @@ namespace Paradox
 
         // Different than a window title, this could be used for making directories for saves and configs.
         configProps.appName = projectProps.name;
-        configProps.loadScriptsAsLibrary = platformPackageProps.buildAsLibrary;
+        configProps.loadScriptsAsLibrary = platformPackageProps.buildAsLibrary && std::filesystem::exists(projectProps.path / "Scripts");
 
         configProps.windowProperties.title = projectProps.name;
         configProps.windowProperties.width = platformPackageProps.windowWidth;
