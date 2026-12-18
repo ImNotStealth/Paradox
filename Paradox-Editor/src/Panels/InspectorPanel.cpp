@@ -313,8 +313,13 @@ namespace Paradox
 						changed = ImGui::DragFloat4(field.name.c_str(), glm::value_ptr(std::get<glm::vec4>(value)));
 						break;
 					case FieldType::Uuid:
-						changed = ImGuiUtils::TextureSlot(std::get<UUID>(value), m_MissingTexture);
+					{
+						std::string uuid = std::get<UUID>(value).ToString();
+						changed = ImGui::InputText(field.name.c_str(), &uuid);
+						if (changed)
+							value = UUID(uuid);
 						break;
+					}
 					}
 
 					if (changed && script.instance)

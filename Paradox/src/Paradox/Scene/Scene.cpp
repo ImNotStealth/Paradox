@@ -201,6 +201,18 @@ namespace Paradox
 		}
 	}
 
+	Entity Scene::GetEntityByHandle(const UUID& handle)
+	{
+		for (Entity entity : GetEntitiesWith<IDComponent>())
+		{
+			IDComponent& idComp = entity.GetComponent<IDComponent>();
+			if (idComp.id == handle)
+				return entity;
+		}
+
+		return Entity();
+	}
+
 	void Scene::Copy(Reference<Scene> dst)
 	{
 		dst->m_Name = m_Name;

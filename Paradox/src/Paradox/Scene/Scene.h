@@ -34,6 +34,8 @@ namespace Paradox
 		template<typename... T>
 		auto GetEntitiesWith() { return EntityView<T...>(m_Registry, this); }
 
+		Entity GetEntityByHandle(const UUID& handle);
+
 		void Copy(Reference<Scene> dst);
 
 		const std::string& GetName() { return m_Name; }

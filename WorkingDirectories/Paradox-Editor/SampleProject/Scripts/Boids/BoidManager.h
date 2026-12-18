@@ -14,9 +14,9 @@ class BoidManager : public EntityScript
 public:
 	void OnCreate() override;
 	void OnUpdate(float deltaTime) override;
-
-	static constexpr float s_WorldWidth = 200.f;
-	static constexpr float s_WorldHeight = 100.f;
+#ifdef PX_INCLUDE_IMGUI
+	void OnImGuiRender(float deltaTime) override;
+#endif
 
 	const glm::vec2& GetPosition(int i) const { return m_Positions[i]; }
 	const glm::vec2& GetVelocity(int i) const { return m_Velocities[i]; }
@@ -38,6 +38,9 @@ public:
 	PX_PROPERTY(float, m_WeightAlignment, 1.f);
 	PX_PROPERTY(float, m_WeightCohesion, 1.f);
 	PX_PROPERTY(float, m_WeightTotal, 200.f);
+
+	static constexpr float s_WorldWidth = 200.f;
+	static constexpr float s_WorldHeight = 100.f;
 
 private:
 	std::vector<Entity> m_Boids;

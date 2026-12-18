@@ -2,6 +2,10 @@
 
 #include "Boids/Boid.h"
 
+#ifdef PX_INCLUDE_IMGUI
+#include <imgui.h>
+#endif
+
 BoidManager* BoidManager::s_Instance = nullptr;
 
 void BoidManager::OnCreate()
@@ -19,6 +23,10 @@ void BoidManager::OnCreate()
 
         m_Boids.emplace_back(entity);
     }
+
+#ifdef PX_INCLUDE_IMGUI
+	ImGui::SetCurrentContext((ImGuiContext*)Application::Get().GetImGuiContext());
+#endif
 }
 
 void BoidManager::OnUpdate(float deltaTime)
@@ -45,3 +53,23 @@ void BoidManager::OnUpdate(float deltaTime)
 	m_Grid.Configure(s_WorldWidth, s_WorldHeight, maxRadius);
 	m_Grid.Rebuild(m_Positions);
 }
+
+#ifdef PX_INCLUDE_IMGUI
+void BoidManager::OnImGuiRender(float deltaTime)
+{
+	ImGui::Begin("Boids");
+	ImGui::DragInt("Boid Count", &m_BoidCount);
+	ImGui::DragFloat("Max Speed", &m_MaxSpeed);
+	ImGui::DragFloat("Radius Separation", &m_RadiusSeparation);
+	ImGui::DragFloat("Radius Alignment", &m_RadiusAlignment);
+	ImGui::DragFloat("Radius Cohesion", &m_RadiusCohesion);
+	ImGui::DragFloat("Weight Separation", &m_WeightSeparation);
+	ImGui::DragFloat("Weight Alignment", &m_WeightAlignment);
+	ImGui::DragFloat("Weight Cohesion", &m_WeightCohesion);
+	ImGui::DragFloat("Weight Total", &m_WeightTotal);
+
+	if (ImGui::Button("Quit Application", ImVec2(ImGui::GetContentRegionAvail().x, 0)))
+		Application::Get().Stop();
+	ImGui::End();
+}
+#endif

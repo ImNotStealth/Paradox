@@ -20,5 +20,6 @@
 #include "Paradox/Scene/Components.h"
 #include "Paradox/Scene/Entity.h"
 #include "Paradox/Scene/Scripts/ScriptManager.h"
+#include "Paradox/Scene/Scripts/EntityScript.h"
 
 #include "Paradox/Assets/AssetManager.h"

@@ -62,6 +62,8 @@ namespace Paradox
 		bool entityDestroyed = false;
 		if (ImGui::BeginPopupContextItem())
 		{
+			if (ImGui::MenuItem("Copy ID"))
+				ImGui::SetClipboardText(entity.GetUUID().ToString().c_str());
 			if (ImGui::MenuItem("Duplicate"))
 				m_Scene->DuplicateEntity(entity);
 			if (ImGui::MenuItem("Delete", "Delete"))
