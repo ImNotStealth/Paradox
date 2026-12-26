@@ -244,8 +244,6 @@ namespace Paradox
 			activeScene->OnImGuiRender(deltaTime);
 
 		ImGui::End(); //Dockspace
-
-		ImGui::ShowDemoWindow();
 	}
 
 	void EditorApp::RenderMenuBar()

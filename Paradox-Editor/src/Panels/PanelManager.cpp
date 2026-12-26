@@ -2,12 +2,13 @@
 
 #include "Panels/ConsoleLogPanel.h"
 #include "Panels/AssetBrowserPanel.h"
-#include "Panels/StatisticsPanel.h"
+#include "Panels/Debug/StatisticsPanel.h"
 #include "Panels/SceneTreePanel.h"
 #include "Panels/InspectorPanel.h"
-#include "Panels/AssetIndexPanel.h"
+#include "Panels/Debug/AssetIndexPanel.h"
 #include "Panels/ProjectSettingsPanel.h"
 #include "Panels/EditorSettingsPanel.h"
+#include "Panels/Debug/ImGuiDemoPanel.h"
 #include "Panels/AssetEditors/Texture2DAssetEditor.h"
 
 namespace Paradox
@@ -22,6 +23,7 @@ namespace Paradox
 		RegisterPanel<EditorSettingsPanel>(false,	"Configuration");
 		RegisterPanel<StatisticsPanel>(false,		"Debugging");
 		RegisterPanel<AssetIndexPanel>(false,		"Debugging");
+		RegisterPanel<ImGuiDemoPanel>(false,		"Debugging");
 
 		RegisterAssetEditorType<Texture2DAssetEditor>(AssetType::Texture2D);
 	}
